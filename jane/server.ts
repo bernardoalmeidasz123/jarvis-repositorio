@@ -97,6 +97,17 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// Long-running safety: a stray async error is logged instead of taking Jane down,
+// and stop signals (Ctrl+C, docker stop, systemd) let in-flight answers finish first.
+process.on("unhandledRejection", (reason) => console.error(`[jane ${new Date().toISOString()}] unhandled rejection:`, reason));
+for (const sig of ["SIGINT", "SIGTERM"] as const) {
+  process.once(sig, () => {
+    console.log(`🎈 Jane is landing (${sig})…`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 10_000).unref(); // don't wait forever on open connections
+  });
+}
+
 server.listen(PORT, HOST, () => {
   console.log(`🎈 Jane is floating at http://localhost:${PORT}  (brain: Jev · model: ${MODEL})`);
   console.log(`   On your phone (same Wi-Fi): http://<this-computer-ip>:${PORT}`);

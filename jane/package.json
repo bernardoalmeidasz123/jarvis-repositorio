@@ -4,7 +4,8 @@
   "description": "Jane - pink balloon AI voice assistant, routed by Jev",
   "main": "server.ts",
   "scripts": {
-    "start": "node server.ts",
+    "start": "node --env-file-if-exists=.env server.ts",
+    "forever": "node scripts/forever.ts",
     "typecheck": "tsc -p .",
     "test": "node --test test/*.test.ts"
   },

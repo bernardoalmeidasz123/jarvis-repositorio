@@ -24,11 +24,33 @@ Needs Node.js 22.18+ (it runs the TypeScript directly, no build step) and Claude
 ```bash
 cd jane
 npm install
-ant auth login          # or: export ANTHROPIC_API_KEY=sk-ant-...
+cp .env.example .env    # put your ANTHROPIC_API_KEY in .env (or run `ant auth login`)
 npm start
 ```
 
 Open **http://localhost:3000** on the PC. Tap the balloon and speak, or type.
+
+### Keep Jane running 24/7
+
+| Where | Command | What it does |
+|---|---|---|
+| Your PC | `npm run forever` | Restarts Jane within seconds if she ever crashes. Leave the window open. |
+| PC, VPS or cloud with Docker | `docker compose up -d` | Runs in the background, restarts after crashes **and after reboots**. Reads `.env`. |
+| Linux server without Docker | systemd unit below | Same, managed by the system. |
+
+```ini
+# /etc/systemd/system/jane.service  →  sudo systemctl enable --now jane
+[Service]
+WorkingDirectory=/path/to/jane
+ExecStart=/usr/bin/node --env-file-if-exists=.env server.ts
+Restart=always
+User=youruser
+[Install]
+WantedBy=multi-user.target
+```
+
+Check she's alive any time at `/api/health`. A computer that sleeps or shuts down stops Jane
+too, so for true 24/7 use a machine that stays on, or a small cloud server.
 
 ### On your phone
 

@@ -1,0 +1,8 @@
+# 24/7: `docker compose up -d` — restarts after crashes and after the computer reboots.
+services:
+  jane:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file: .env
+    restart: unless-stopped
