@@ -19,7 +19,7 @@ Skills connect: an electronics project suggests a printable enclosure and has a 
 
 ## Run it
 
-Needs Node.js 20+ and Claude API access.
+Needs Node.js 22.18+ (it runs the TypeScript directly, no build step) and Claude API access.
 
 ```bash
 cd jane
@@ -58,13 +58,26 @@ Open **http://localhost:3000** on the PC. Tap the balloon and speak, or type.
 
 ## How it's built
 
+**Jev is Jane's brain, written in type-safe TypeScript.** Every answer from Claude is described
+by a [Zod](https://zod.dev) schema: the same schema tells Claude what to return *and* checks the
+reply before it reaches the screen, so the code always gets the exact type it expects. Requests
+from the browser are validated the same way. The route table is typed too: a new route without
+its skill and data type doesn't compile.
+
+```bash
+npm run typecheck   # tsc, strict mode
+npm test            # Jev end-to-end against a fake Claude server (no API key needed)
+```
+
 ```
 jane/
-├── server.js            plain Node http server: static files + POST /api/jane
-├── jev/
-│   ├── router.js        Jev: picks the skill (structured output) and rewrites the task
-│   ├── claude.js        one Claude helper: model, refusal fallback, JSON-schema outputs, errors
-│   └── skills/          email.js · model3d.js · electronics.js · chat.js · persona.js
+├── server.ts            plain Node http server: static files + POST /api/jane
+├── jev/                 the brain
+│   ├── types.ts         request schema, routes, Skill / SkillResult types
+│   ├── router.ts        Jev: picks the skill (typed decision) and rewrites the task
+│   ├── claude.ts        askJSON(schema) → typed value; refusal fallback, error handling
+│   └── skills/          email.ts · model3d.ts · electronics.ts · chat.ts · persona.ts
+├── test/jev.test.ts     routing, schema rejection, refusals, request validation
 └── public/
     ├── index.html       balloon UI (SVG), PWA manifest, service worker
     ├── app.js           voice in (Web Speech API), voice out (speechSynthesis), cards
@@ -72,14 +85,15 @@ jane/
     └── shapes.js        3D part format, shared by server (OpenSCAD) and browser (STL)
 ```
 
-- Every skill returns a **JSON schema-checked** answer, so the UI never has to guess.
 - The 3D skill builds objects from printable primitives (box, sphere, ellipsoid, cylinder/cone,
   torus, star, heart, 3D text) plus *subtract* parts for holes, LED channels and hollows.
   Units are millimetres, Z up, bed at z = 0.
 - If the main model declines a request, the API automatically retries on a fallback model
   (`fallbacks: "default"`).
-- **Adding a skill**: create `jev/skills/<name>.js` returning `{ speech, data }`, add one entry
-  to `SKILLS` in `jev/router.js`, and a card renderer in `public/app.js`.
+- **Adding a skill**: add the route name to `ROUTES` in `jev/types.ts`, create
+  `jev/skills/<name>.ts` (a Zod schema + a `Skill<YourData>`), then add it to `RouteData` and
+  `SKILLS` in `jev/router.ts` — the compiler tells you if anything is missing. Finally add a card
+  renderer in `public/app.js`.
 
 ### Ideas for next steps
 
