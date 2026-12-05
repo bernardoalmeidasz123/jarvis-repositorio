@@ -1,0 +1,88 @@
+# 🎈 Jane — AI voice assistant (routed by Jev)
+
+Jane is a Jarvis-style voice assistant. She shows up as a **pink gas balloon** and works on
+**phones and PCs** (it's a web app you can install on your home screen).
+
+You talk (or type) → **Jev**, the AI router, decides which skill should handle it → Jane answers
+out loud and shows the result.
+
+| Skill | What Jane does | What you get |
+|---|---|---|
+| ✉️ **email** | Reads an email you paste and writes the reply (or writes a new email) | Editable reply + 2 other tones, *Copy*, *Open in mail app* |
+| 🧊 **model3d** | Designs 3D-printable pieces: decorations, event pieces, cake toppers, signs, holders… | Live 3D preview, **STL download** (any slicer) and **OpenSCAD** source, print settings |
+| 💡 **electronics** | LEDs, LED strips, servos, animatronics, sensors on ESP32 / Arduino / Pico | Parts list, pin-by-pin wiring, power sizing, complete code (.ino / .py), steps, safety |
+| 💬 **chat** | Ideas, questions, planning, anything else | Answer in Markdown |
+
+Skills connect: an electronics project suggests a printable enclosure and has a **“Design the
+3D part”** button that sends it to the 3D skill. Follow-ups work too (*“make it 20% bigger”*,
+*“add a heart on the side”*), because Jane remembers her last results.
+
+## Run it
+
+Needs Node.js 20+ and Claude API access.
+
+```bash
+cd jane
+npm install
+ant auth login          # or: export ANTHROPIC_API_KEY=sk-ant-...
+npm start
+```
+
+Open **http://localhost:3000** on the PC. Tap the balloon and speak, or type.
+
+### On your phone
+
+- Same Wi-Fi: open `http://<your-PC-IP>:3000`. Typing works right away.
+- **Voice needs HTTPS** on phones (browsers only allow the mic on `https://` or `localhost`).
+  The easiest way is a tunnel, e.g. `cloudflared tunnel --url http://localhost:3000`, then open
+  the `https://…` link it prints. Or deploy the folder to any Node host.
+- Then use *Add to Home Screen* — Jane opens full-screen like an app.
+- If other people can reach the server, set an access code so they can't use your API key:
+  `JANE_ACCESS_TOKEN=some-secret npm start`, and type the same code in Jane's ⚙︎ settings.
+
+### Settings (⚙︎)
+
+- **Language**: PT / EN / ES (voice in and out follow it).
+- **“Jane…” mode**: always listening; say *“Jane, …”* and the request. Best on Chrome/Edge.
+- **Voice**: pick the speaking voice your device offers.
+- 🔊 mutes the spoken answers.
+
+### Environment variables
+
+| Variable | Default | |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | – | Claude API key (or use `ant auth login`) |
+| `PORT` / `HOST` | `3000` / `0.0.0.0` | Where the server listens |
+| `JANE_ACCESS_TOKEN` | – | Optional access code required from the browser |
+| `JANE_MODEL` | `claude-opus-5-5` | Claude model used by Jev and all skills |
+
+## How it's built
+
+```
+jane/
+├── server.js            plain Node http server: static files + POST /api/jane
+├── jev/
+│   ├── router.js        Jev: picks the skill (structured output) and rewrites the task
+│   ├── claude.js        one Claude helper: model, refusal fallback, JSON-schema outputs, errors
+│   └── skills/          email.js · model3d.js · electronics.js · chat.js · persona.js
+└── public/
+    ├── index.html       balloon UI (SVG), PWA manifest, service worker
+    ├── app.js           voice in (Web Speech API), voice out (speechSynthesis), cards
+    ├── viewer.js        three.js preview, CSG holes (three-bvh-csg), STL export
+    └── shapes.js        3D part format, shared by server (OpenSCAD) and browser (STL)
+```
+
+- Every skill returns a **JSON schema-checked** answer, so the UI never has to guess.
+- The 3D skill builds objects from printable primitives (box, sphere, ellipsoid, cylinder/cone,
+  torus, star, heart, 3D text) plus *subtract* parts for holes, LED channels and hollows.
+  Units are millimetres, Z up, bed at z = 0.
+- If the main model declines a request, the API automatically retries on a fallback model
+  (`fallbacks: "default"`).
+- **Adding a skill**: create `jev/skills/<name>.js` returning `{ speech, data }`, add one entry
+  to `SKILLS` in `jev/router.js`, and a card renderer in `public/app.js`.
+
+### Ideas for next steps
+
+- Connect Gmail / Outlook so Jane reads the inbox and sends replies herself (OAuth).
+- Send STL files straight to the printer (OctoPrint / Bambu / Klipper API).
+- Flash the generated code to an ESP32 from the browser (Web Serial).

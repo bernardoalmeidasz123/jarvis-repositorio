@@ -1,0 +1,103 @@
+// Jane server: serves the balloon interface and the /api/jane endpoint (Jev router + skills).
+// No framework needed — plain Node http.
+import http from "node:http";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { handle, SKILLS } from "./jev/router.js";
+import { JaneError, MODEL } from "./jev/claude.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC = path.join(here, "public");
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || "0.0.0.0";
+const TOKEN = process.env.JANE_ACCESS_TOKEN || ""; // optional: protects your API key on a shared network
+
+// Browser libraries served from node_modules so the app works without a CDN.
+const VENDOR = {
+  "/vendor/three/": path.join(here, "node_modules/three/"),
+  "/vendor/three-mesh-bvh/": path.join(here, "node_modules/three-mesh-bvh/build/"),
+  "/vendor/three-bvh-csg/": path.join(here, "node_modules/three-bvh-csg/build/"),
+  "/vendor/opentype/": path.join(here, "node_modules/opentype.js/dist/"),
+};
+
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ttf": "font/ttf",
+  ".map": "application/json",
+};
+
+function send(res, status, body, type = "application/json") {
+  res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store" });
+  res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+}
+
+async function serveFile(res, root, rel) {
+  const file = path.resolve(root, "." + path.posix.normalize("/" + rel));
+  if (!file.startsWith(root)) return send(res, 403, { error: "forbidden" });
+  try {
+    const data = await fs.readFile(file);
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    res.end(data);
+  } catch {
+    send(res, 404, { error: "not found" });
+  }
+}
+
+async function readJSON(req, limit = 200_000) {
+  let size = 0;
+  const chunks = [];
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) throw new JaneError("Request too large.", 413);
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+  } catch {
+    throw new JaneError("Invalid JSON.", 400);
+  }
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  try {
+    if (url.pathname === "/api/health") {
+      return send(res, 200, { ok: true, model: MODEL, skills: Object.keys(SKILLS), auth: Boolean(TOKEN) });
+    }
+    if (url.pathname === "/api/jane") {
+      if (req.method !== "POST") return send(res, 405, { error: "POST only" });
+      if (TOKEN && req.headers["x-jane-token"] !== TOKEN) return send(res, 401, { error: "Wrong or missing access code." });
+      const body = await readJSON(req);
+      if (!String(body.message || "").trim() && !String(body.email || "").trim()) {
+        throw new JaneError("Say or type something first.", 400);
+      }
+      const started = Date.now();
+      const result = await handle(body);
+      console.log(`[jev] ${result.route} in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+      return send(res, 200, result);
+    }
+    for (const [prefix, root] of Object.entries(VENDOR)) {
+      if (url.pathname.startsWith(prefix)) return serveFile(res, root, url.pathname.slice(prefix.length));
+    }
+    if (req.method !== "GET") return send(res, 405, { error: "method not allowed" });
+    return serveFile(res, PUBLIC, url.pathname === "/" ? "index.html" : url.pathname);
+  } catch (err) {
+    const status = err instanceof JaneError ? err.status : 500;
+    if (status === 500) console.error(err);
+    send(res, status, { error: err instanceof JaneError ? err.message : "Something went wrong inside Jane." });
+  }
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`🎈 Jane is floating at http://localhost:${PORT}  (model: ${MODEL})`);
+  console.log(`   On your phone (same Wi-Fi): http://<this-computer-ip>:${PORT}`);
+  if (!TOKEN) console.log("   Tip: set JANE_ACCESS_TOKEN to require an access code from other devices.");
+});
