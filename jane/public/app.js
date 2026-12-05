@@ -1,5 +1,16 @@
 // Jane — browser side: voice in/out, balloon states, conversation and result cards.
+// Runs in two places with the same code:
+//  - on Jane's own Node server: brain = POST /api/jane, browser speech APIs, normal downloads
+//  - as a claude.ai artifact (a link for phone and PC): brain = jev-browser.js via Claude,
+//    Claude dictation + voice, downloads through the artifact runtime
 const $ = (s) => document.querySelector(s);
+const IN_CLAUDE = typeof window.claude?.use === "function";
+const cap = { dictation: null, tts: null, downloads: null };
+if (IN_CLAUDE) {
+  for (const name of Object.keys(cap)) {
+    window.claude.use(name).then((v) => { cap[name] = v; if (name === "dictation") wireDictation(); }).catch(() => {});
+  }
+}
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -18,6 +29,7 @@ const T = {
     placeholder: "Fale ou escreva…", emailPh: "Cole aqui o e-mail que você recebeu…",
     noMic: "Seu navegador não tem reconhecimento de voz. Use Chrome, Edge ou Safari — ou escreva.",
     micBlocked: "Microfone bloqueado. O microfone só funciona em https:// ou localhost.",
+    zipNote: "(.zip)", saveFail: "Não foi possível salvar o arquivo aqui. Abra no navegador do computador.",
     hello: "Oi! Eu sou a Jane. Posso responder e-mails, criar modelos 3D para imprimir, projetar LEDs e animatrônicos, ou só conversar. O que vamos fazer?",
     copy: "Copiar", copied: "Copiado!", openMail: "Abrir no app de e-mail", stl: "Baixar STL", scad: "Baixar OpenSCAD", show3d: "Mostrar 3D",
     download: "Baixar código", designIt: "Projetar a peça 3D", parts: "Peças", wiring: "Ligações", power: "Alimentação", libs: "Bibliotecas",
@@ -38,6 +50,7 @@ const T = {
     placeholder: "Talk or type…", emailPh: "Paste the email you received here…",
     noMic: "Your browser has no speech recognition. Use Chrome, Edge or Safari — or type.",
     micBlocked: "Microphone blocked. The mic only works on https:// or localhost.",
+    zipNote: "(.zip)", saveFail: "Couldn't save the file here. Try opening Jane in a computer browser.",
     hello: "Hi! I'm Jane. I can answer emails, design 3D models to print, plan LEDs and animatronics, or just chat. What shall we make?",
     copy: "Copy", copied: "Copied!", openMail: "Open in mail app", stl: "Download STL", scad: "Download OpenSCAD", show3d: "Show 3D",
     download: "Download code", designIt: "Design the 3D part", parts: "Parts", wiring: "Wiring", power: "Power", libs: "Libraries",
@@ -162,7 +175,23 @@ function md(src) {
 }
 
 /* ---------------- helpers for cards ---------------- */
-function download(name, content, type = "text/plain") {
+// Files the artifact runtime accepts as-is; anything else (stl, scad, ino, py) is zipped.
+const SAFE_EXT = /\.(txt|json|md|csv|html|svg|png|jpg|pdf|zip)$/i;
+async function download(name, content, type = "text/plain") {
+  if (IN_CLAUDE) {
+    if (!cap.downloads) return toast(t("saveFail"));
+    let filename = name;
+    let data = content;
+    if (!SAFE_EXT.test(name)) {
+      const { zipSync, strToU8 } = await import("fflate");
+      const bytes = content instanceof Blob ? new Uint8Array(await content.arrayBuffer()) : strToU8(String(content));
+      data = zipSync({ [name]: bytes });
+      filename = name.replace(/\.[^.]+$/, "") + ".zip";
+    }
+    try { await cap.downloads.save({ filename, data }); }
+    catch (e) { if (e?.code !== "declined") toast(t("saveFail")); }
+    return;
+  }
   const blob = content instanceof Blob ? content : new Blob([content], { type });
   const a = el("a", { href: URL.createObjectURL(blob), download: name });
   document.body.append(a);
@@ -241,8 +270,8 @@ const cards = {
           try { const { exportSTL } = await import("./viewer.js"); download(`${slug(d.name)}.stl`, await exportSTL(d.parts)); }
           catch (err) { toast(String(err.message || err)); }
           e.target.disabled = false;
-        } }, t("stl")),
-        el("button", { class: "btn", type: "button", onclick: () => download(`${slug(d.name)}.scad`, d.openscad) }, t("scad")),
+        } }, t("stl") + (IN_CLAUDE ? " " + t("zipNote") : "")),
+        el("button", { class: "btn", type: "button", onclick: () => download(`${slug(d.name)}.scad`, d.openscad) }, t("scad") + (IN_CLAUDE ? " " + t("zipNote") : "")),
       ),
     );
     if (d.print) {
@@ -317,6 +346,17 @@ function historyText(route, speech, data) {
   return `${speech}\n[${route} result] ${JSON.stringify(keep).slice(0, 10000)}`;
 }
 
+async function callServer(body) {
+  const res = await fetch("api/jane", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Jane-Token": store.get("token", "") },
+    body: JSON.stringify(body),
+  });
+  const out = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+  if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+  return out;
+}
+
 async function send(text, forcedRoute) {
   text = String(text || "").trim();
   const email = $("#emailInput").value.trim();
@@ -324,7 +364,7 @@ async function send(text, forcedRoute) {
   busy = true;
   $("#sendBtn").disabled = true;
   stopListening();
-  speechSynthesis.cancel();
+  stopSpeaking();
   if (!text) text = lang === "pt-BR" ? "Responda este e-mail." : "Reply to this email.";
   addUser(email ? `${text}\n\n✉︎ ${email.slice(0, 160)}${email.length > 160 ? "…" : ""}` : text);
   $("#input").value = "";
@@ -335,14 +375,9 @@ async function send(text, forcedRoute) {
   typing.querySelector(".bubble").replaceChildren(el("span", { class: "typing" }, el("span"), el("span"), el("span")));
 
   try {
-    const res = await fetch("/api/jane", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Jane-Token": store.get("token", "") },
-      body: JSON.stringify({ message: text, history, lang, email: email || undefined, route: forcedRoute || (email ? "email" : undefined) }),
-    });
-    const out = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+    const body = { message: text, history, lang, email: email || undefined, route: forcedRoute || (email ? "email" : undefined) };
+    const out = IN_CLAUDE ? await (await import("./jev-browser.js")).handle(body) : await callServer(body);
     typing.remove();
-    if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
 
     showRoute(out.route);
     let card = null;
@@ -376,6 +411,7 @@ function pickVoice() {
     || forLang[0];
 }
 function fillVoices() {
+  if (IN_CLAUDE || !("speechSynthesis" in window)) return;
   voices = speechSynthesis.getVoices();
   const sel = $("#voiceSelect");
   const current = pickVoice();
@@ -384,11 +420,23 @@ function fillVoices() {
     sel.append(el("option", { value: v.name, selected: v === current }, `${v.name} (${v.lang})`));
   }
 }
-if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
+if (!IN_CLAUDE && "speechSynthesis" in window) speechSynthesis.onvoiceschanged = fillVoices;
 
+const TTS_LANG = { "pt-BR": "pt-BR", "en-US": "en", "es-ES": "es" };
+function stopSpeaking() {
+  if (IN_CLAUDE) cap.tts?.stop?.();
+  else if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
 function speak(text) {
   const done = () => { setState("idle"); if (wakeMode) startListening(); };
-  if (muted || !text || !("speechSynthesis" in window)) return done();
+  if (muted || !text) return done();
+  if (IN_CLAUDE) {
+    if (!cap.tts) return done();
+    setState("speaking");
+    cap.tts.speak(text.slice(0, 2000), { voice: "airy", language: TTS_LANG[lang] }).then(done, done);
+    return;
+  }
+  if (!("speechSynthesis" in window)) return done();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
   const v = pickVoice();
@@ -413,7 +461,36 @@ let recognizer = null;
 let listening = false;
 let wakeMode = store.get("wake", false);
 
+// Claude dictation: must be started straight from the click, so it is resolved ahead of time.
+let dictText = "";
+function wireDictation() {
+  const d = cap.dictation;
+  if (!d) return;
+  d.onPartial(({ text }) => { $("#interim").textContent = (dictText + " " + text).trim(); });
+  d.onFinal(({ text }) => { dictText = (dictText + " " + text).trim(); $("#interim").textContent = dictText; });
+  d.onState(({ state }) => {
+    listening = state === "listening";
+    $("#micBtn").classList.toggle("on", listening);
+    if (listening) return setState("listening");
+    $("#interim").textContent = "";
+    const said = dictText;
+    dictText = "";
+    if (said) send(said);
+    else if (!busy && document.body.dataset.state === "listening") setState("idle");
+  });
+}
+
 function startListening() {
+  if (IN_CLAUDE) {
+    if (!cap.dictation) { toast(t("noMic")); $("#input").focus(); return; }
+    if (listening || busy) return;
+    stopSpeaking();
+    dictText = "";
+    cap.dictation.start().catch((e) => {
+      if (e?.code === "not_granted") toast(t("micBlocked").split(".")[0] + ".");
+    });
+    return;
+  }
   if (!SR) { toast(t("noMic")); $("#input").focus(); return; }
   if (listening || busy) return;
   speechSynthesis.cancel();
@@ -462,6 +539,7 @@ function startListening() {
   try { recognizer.start(); } catch { /* already started */ }
 }
 function stopListening() {
+  if (IN_CLAUDE) { if (listening) cap.dictation?.stop().catch(() => {}); return; }
   if (recognizer && listening) {
     const r = recognizer;
     r.onend = () => { listening = false; $("#micBtn").classList.remove("on"); };
@@ -483,7 +561,7 @@ function toggleEmailBox(open = $("#emailBox").hidden) {
 }
 
 $("#balloon").addEventListener("click", () => {
-  if (document.body.dataset.state === "speaking") { speechSynthesis.cancel(); setState("idle"); return; }
+  if (document.body.dataset.state === "speaking") { stopSpeaking(); setState("idle"); return; }
   listening ? stopListening() || setState("idle") : startListening();
 });
 $("#micBtn").addEventListener("click", () => (listening ? (stopListening(), setState("idle")) : startListening()));
@@ -498,7 +576,7 @@ $("#muteBtn").addEventListener("click", () => {
   muted = !muted;
   store.set("muted", muted);
   $("#muteBtn").textContent = muted ? "🔇" : "🔊";
-  if (muted) speechSynthesis.cancel();
+  if (muted) stopSpeaking();
 });
 $("#settingsBtn").addEventListener("click", () => {
   $("#tokenInput").value = store.get("token", "");
@@ -525,6 +603,11 @@ $("#clearBtn").addEventListener("click", () => {
 });
 
 $("#muteBtn").textContent = muted ? "🔇" : "🔊";
+if (IN_CLAUDE) {
+  // Claude handles sign-in and permissions; dictation needs a tap each time.
+  for (const id of ["#tokenInput", "#wakeToggle", "#voiceSelect"]) $(id).closest("label").hidden = true;
+  wakeMode = false;
+}
 applyLang();
 addJane(t("hello"));
 // Show the last few exchanges again after a reload (text only).
@@ -534,6 +617,6 @@ for (const h of history.slice(-6)) {
 }
 if (wakeMode) startListening();
 
-if ("serviceWorker" in navigator && location.protocol === "https:") {
+if (!IN_CLAUDE && "serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }

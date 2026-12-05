@@ -3,3 +3,4 @@ node_modules/
 video/narration/*.wav
 video/narration/*.mp3
 .env
+jane/dist-artifact/

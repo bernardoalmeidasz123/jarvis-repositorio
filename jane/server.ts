@@ -20,6 +20,7 @@ const VENDOR: Record<string, string> = {
   "/vendor/three-mesh-bvh/": path.join(here, "node_modules/three-mesh-bvh/build/"),
   "/vendor/three-bvh-csg/": path.join(here, "node_modules/three-bvh-csg/build/"),
   "/vendor/opentype/": path.join(here, "node_modules/opentype.js/dist/"),
+  "/vendor/fflate/": path.join(here, "node_modules/fflate/"),
 };
 
 const TYPES: Record<string, string> = {

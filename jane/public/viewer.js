@@ -12,7 +12,7 @@ const DEG = Math.PI / 180;
 let fontPromise;
 const loadFont = () =>
   (fontPromise ??= new Promise((resolve, reject) =>
-    new TTFLoader().load("/fonts/JetBrainsMono-Bold.ttf", (json) => resolve(new Font(json)), undefined, reject),
+    new TTFLoader().load(new URL("fonts/JetBrainsMono-Bold.ttf", document.baseURI).href, (json) => resolve(new Font(json)), undefined, reject),
   ));
 
 function extrude(points, depth) {

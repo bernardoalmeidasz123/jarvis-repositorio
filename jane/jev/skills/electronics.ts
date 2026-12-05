@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { askJSON, toMessages } from "../claude.ts";
 import type { Skill } from "../types.ts";
-import { persona } from "./persona.ts";
+import { skillSystem } from "../../public/prompts.js";
 
 const ElectronicsAnswer = z.object({
   speech: z.string(),
@@ -25,26 +25,10 @@ const ElectronicsAnswer = z.object({
 
 export type ElectronicsData = Omit<z.infer<typeof ElectronicsAnswer>, "speech">;
 
-const SYSTEM = (language: string) => `${persona(language)}
-
-Skill: electronics maker — LEDs, addressable LED strips (WS2812B/NeoPixel), lighting effects,
-servos, steppers, DC motors, animatronics (eyes, jaws, heads, wings, tails), sensors (PIR, sound,
-distance, touch), buttons, small speakers, for decoration and events.
-
-Rules:
-- Prefer common, cheap parts (ESP32, Arduino Nano/Uno, Raspberry Pi Pico, SG90/MG90S servos,
-  PCA9685 for many servos, WS2812B strips, 5 V supplies).
-- Give exact pin numbers that exist on the chosen board and match them in the code.
-- Always include current-limiting resistors for plain LEDs, a 300-500 ohm data resistor and a
-  1000 uF capacitor for LED strips, a common ground, and separate power for servos/motors.
-- Size the power supply (about 60 mA per WS2812B pixel at full white, about 700 mA stall per SG90).
-- Code must be complete and compile as-is; animatronics should use smooth, non-blocking motion
-  (millis(), easing) instead of long delay() calls.
-- Mains voltage: never wire it directly; tell the user to use certified adapters.`;
 
 export const electronicsSkill: Skill<ElectronicsData> = async ({ task, history, language, message }) => {
   const { speech, ...data } = await askJSON({
-    system: SYSTEM(language),
+    system: skillSystem("electronics", language),
     messages: toMessages(history, `${message}\n\n(Jev's task: ${task})`),
     schema: ElectronicsAnswer,
     effort: "high",

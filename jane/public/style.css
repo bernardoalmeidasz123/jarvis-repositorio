@@ -145,8 +145,11 @@ body[data-state="error"] .balloon .body { filter: saturate(.4) brightness(.8); }
 .chip:hover { border-color: var(--pink); }
 /* on phones, after the first message, shrink the stage so the conversation has room */
 @media (max-width: 899px) {
-  body.chatting .balloon-btn { --size: min(16vh, 30vw, 130px); }
+  body.chatting .balloon-btn { --size: min(11vh, 22vw, 92px); }
   body.chatting .chips { display: none; }
+  body.chatting .stage { padding-bottom: 2px; }
+  body.chatting .status { font-size: 13px; margin-top: 0; }
+  body.chatting .interim:empty { display: none; }
 }
 
 /* ---------- conversation ---------- */
