@@ -43,7 +43,8 @@ def rate_for(base, c, i):
 
 async def tts(text, voice, rate, mp3):
     words = []
-    c = edge_tts.Communicate(text, voice, rate=rate, boundary='WordBoundary')
+    c = edge_tts.Communicate(text, voice, rate=rate, boundary='WordBoundary',
+                           proxy=os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy'))  # aiohttp ignora o proxy do ambiente
     with open(mp3, 'wb') as f:
         async for ch in c.stream():
             if ch['type'] == 'audio':
