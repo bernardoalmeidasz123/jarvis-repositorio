@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rumo à Aprovação</title>
+<meta name="claude:search" content="App de estudos para o PISM da UFJF e para o ENEM com trilha estilo Duolingo, semana a semana até a prova, montada pelo curso desejado. Tem lições com questões, plano de estudos e corretor de redação por IA com nota de 0 a 1000, simulado cronometrado e um indicador de quanto falta para a nota de corte de cada universidade e curso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131f24);--soft:light-dark(#f4f7f9,#1b2b33);--line:light-dark(#e5e5e5,#37464f);
+--ink:light-dark(#3c3c3c,#f1f7fb);--mute:light-dark(#777777,#9fb2bd);
+--g:#58cc02;--gd:#46a302;--b:#1cb0f6;--bd:#1899d6;--y:#ffc800;--yd:#e0a800;--r:#ff4b4b;--rd:#ea2b2b;--p:#ce82ff;--o:#ff9600;
+--gl:light-dark(#d7ffb8,#24391a);--rl:light-dark(#ffdfe0,#3e1f22);--bl:light-dark(#ddf4ff,#163444)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.1;margin:0 0 8px;font-weight:900}
+h1{font-size:clamp(28px,6vw,40px)}h2{font-size:22px}h3{font-size:18px}
+p{margin:0 0 10px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+svg.i{width:22px;height:22px;flex:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+/* topo */
+#top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--line)}
+#top .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.brand{font-weight:900;font-size:20px;color:var(--g);margin-right:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat{display:flex;align-items:center;gap:4px;font-weight:900}
+.stat.f{color:var(--o)}.stat.x{color:var(--b)}
+/* nav */
+#tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 8px}
+#tabs button{border:2px solid transparent;background:none;border-radius:14px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;color:var(--mute);min-height:56px}
+#tabs button[aria-current=page]{border-color:var(--b);background:var(--bl);color:var(--b)}
+/* botões 3D */
+.btn{border:0;border-radius:16px;padding:13px 20px;font-weight:900;text-transform:none;letter-spacing:.2px;background:var(--g);color:#fff;box-shadow:0 4px 0 var(--gd);min-height:48px;transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gd)}
+.btn.b{background:var(--b);box-shadow:0 4px 0 var(--bd)}
+.btn.y{background:var(--y);color:#4b3a00;box-shadow:0 4px 0 var(--yd)}
+.btn.r{background:var(--r);box-shadow:0 4px 0 var(--rd)}
+.btn.w{background:var(--bg);color:var(--b);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn:disabled{background:var(--line);color:var(--mute);box-shadow:0 4px 0 var(--line);cursor:not-allowed}
+.btn.full{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{border:2px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;background:var(--bg)}
+.card.soft{background:var(--soft)}
+.mute{color:var(--mute)}.small{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);border-radius:14px;padding:9px 14px;font-weight:800;min-height:44px}
+.chip[aria-pressed=true]{border-color:var(--b);background:var(--bl);color:var(--b)}
+label.f{display:block;font-weight:800;margin:12px 0 6px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--soft)}
+textarea{min-height:340px;line-height:1.7;resize:vertical}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--g)}
+/* hero */
+.hero{background:var(--g);color:#fff;padding:22px 0 26px;margin-bottom:6px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.hero h1{color:#fff}
+.hero p{color:#f2ffe6;font-weight:700}
+.count{background:#fff;color:var(--gd);border-radius:20px;padding:10px 16px;text-align:center;box-shadow:0 5px 0 var(--gd)}
+.count b{display:block;font-size:38px;line-height:1}
+.count span{font-size:13px;font-weight:800}
+/* trilha */
+.unit{border-radius:18px;color:#fff;padding:16px 18px;margin:26px 0 18px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.unit h3{color:#fff;margin:0 0 2px}.unit p{margin:0;font-weight:700;opacity:.95;font-size:15px}
+.unit .tag{background:rgba(255,255,255,.25);border-radius:10px;padding:4px 10px;font-weight:900;font-size:13px;white-space:nowrap}
+.path{display:flex;flex-direction:column;align-items:center;gap:6px}
+.node{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.node button{width:76px;height:70px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:var(--c,var(--g));box-shadow:0 7px 0 rgba(0,0,0,.22)}
+.node button:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.node.lock button{background:var(--line);color:var(--mute)}
+.node.done button{background:var(--y);color:#7a5a00;box-shadow:0 7px 0 var(--yd)}
+.node svg.i{width:32px;height:32px}
+.node .lb{font-size:13px;font-weight:800;max-width:180px;text-align:center;color:var(--mute);line-height:1.25}
+.node.cur .lb{color:var(--ink)}
+.bubble{position:absolute;top:-40px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:5px 12px;font-weight:900;color:var(--g);font-size:14px;white-space:nowrap;animation:bob 1.2s ease-in-out infinite}
+.node.cur button{animation:pulse 1.6s infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes pulse{0%{outline:0 solid rgba(88,204,2,.45)}70%{outline:12px solid rgba(88,204,2,0)}100%{outline:0 solid rgba(88,204,2,0)}}
+.now{background:var(--o);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:900}
+/* overlay */
+#ov{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:none}
+#ov.on{display:block}
+.lhead{display:flex;align-items:center;gap:14px;padding:16px 0}
+.x{border:0;background:none;color:var(--mute);padding:8px;border-radius:10px}
+.prog{flex:1}
+.hearts{color:var(--r);font-weight:900;display:flex;gap:4px;align-items:center}
+.q{font-size:19px;font-weight:800;margin:10px 0 18px;white-space:pre-line}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:13px 15px;background:var(--bg);display:flex;gap:12px;align-items:flex-start;font-weight:700;min-height:52px}
+.opt .k{flex:none;width:30px;height:30px;border:2px solid var(--line);border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:900;color:var(--mute)}
+.opt[aria-pressed=true]{border-color:var(--b);background:var(--bl)}
+.opt.ok{border-color:var(--g);background:var(--gl)}
+.opt.no{border-color:var(--r);background:var(--rl)}
+.foot{position:sticky;bottom:0;border-top:2px solid var(--line);background:var(--bg);padding:16px 0 calc(16px + env(safe-area-inset-bottom));margin-top:24px}
+.foot.ok{background:var(--gl);border-color:transparent}.foot.no{background:var(--rl);border-color:transparent}
+.foot h3{margin:0 0 4px}.foot.ok h3{color:var(--gd)}.foot.no h3{color:var(--rd)}
+.center{text-align:center}
+.big{font-size:56px;font-weight:900;line-height:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.tile b{display:block;font-size:26px;font-weight:900}
+.tile span{font-size:13px;font-weight:800;color:var(--mute)}
+.gauge{display:block;width:100%;max-width:360px;margin:0 auto}
+.list{display:grid;gap:8px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.li b{font-weight:900}
+.ok-t{color:var(--gd)}.no-t{color:var(--rd)}
+.comp{margin:12px 0}
+.comp .h{display:flex;justify-content:space-between;font-weight:900;gap:10px}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.medal{border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;font-size:13px;font-weight:800}
+.medal svg{width:34px;height:34px;color:var(--y)}
+.medal.off{opacity:.4}.medal.off svg{color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:800;z-index:80;display:none;max-width:90vw;text-align:center}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:90}
+.spin{width:44px;height:44px;border:5px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:sp 1s linear infinite;margin:30px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+details summary{cursor:pointer;font-weight:900;color:var(--b)}
+.warn{background:light-dark(#fff5d6,#3a3115);border:2px solid var(--y);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px}
+.motiv{border-left:4px solid var(--b);padding:6px 12px;margin:10px 0;background:var(--soft);border-radius:0 10px 10px 0;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){.hero .wrap{grid-template-columns:1fr}.count{justify-self:start}.brand span{display:none}}
+</style>
+</head>
+<body>
+<header id="top"><div class="wrap">
+  <div class="brand"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 3 7l9 5 9-5-9-5Zm-6 8.2V15c0 2 3 4 6 4s6-2 6-4v-4.8l-6 3.3-6-3.3Z"/></svg><span>Rumo à Aprovação</span></div>
+  <div class="stat f" title="Ofensiva (dias seguidos)"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-7 1-9.5Z"/></svg><span id="sStreak">0</span></div>
+  <div class="stat x" title="XP total"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 7 7-7 13L5 9l7-7Z"/></svg><span id="sXp">0</span></div>
+</div></header>
+
+<main id="view"><div class="wrap"><p class="mute" style="padding:30px 0">Carregando…</p></div></main>
+
+<nav id="tabs" aria-label="Navegação"><div class="wrap">
+  <button data-t="trilha"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z"/></svg>Trilha</button>
+  <button data-t="redacao"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M4 17.5V20h2.5L17.8 8.7l-2.5-2.5L4 17.5ZM19.7 6.8a1 1 0 0 0 0-1.4l-1.1-1.1a1 1 0 0 0-1.4 0l-1 1 2.5 2.5 1-1Z"/></svg>Redação</button>
+  <button data-t="simulado"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm1 9.4V8h-2v6.2l4.3 2.6 1-1.7L13 13.4ZM9 1h6v2H9z"/></svg>Simulado</button>
+  <button data-t="meta"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6Zm0-9a3 3 0 1 0 3 3 3 3 0 0 0-3-3Z"/></svg>Quanto preciso?</button>
+  <button data-t="perfil"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5Z"/></svg>Perfil</button>
+</div></nav>
+
+<div id="ov" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<canvas id="cf"></canvas>
+
+<script>
+{
+/* ================= DADOS ================= */
+const SUB = {
+  mat:{n:"Matemática",a:"matematica",c:"#1cb0f6"},
+  fis:{n:"Física",a:"natureza",c:"#ff9600"},
+  qui:{n:"Química",a:"natureza",c:"#ce82ff"},
+  bio:{n:"Biologia",a:"natureza",c:"#2fb344"},
+  por:{n:"Português e Literatura",a:"linguagens",c:"#ff4b4b"},
+  ing:{n:"Inglês",a:"linguagens",c:"#e85d9a"},
+  his:{n:"História",a:"humanas",c:"#b5651d"},
+  geo:{n:"Geografia",a:"humanas",c:"#00a3a3"},
+  fil:{n:"Filosofia",a:"humanas",c:"#6c63ff"},
+  soc:{n:"Sociologia",a:"humanas",c:"#d4a000"},
+  red:{n:"Redação",a:"redacao",c:"#2b70c9"}
+};
+const AREAS = {linguagens:"Linguagens",humanas:"Ciências Humanas",natureza:"Ciências da Natureza",matematica:"Matemática",redacao:"Redação"};
+
+// [módulo PISM, tema]
+const SYL = {
+ mat:[[1,"Razão, proporção e porcentagem"],[1,"Conjuntos e funções"],[1,"Função afim"],[1,"Função quadrática"],[1,"Função exponencial e logaritmo"],[1,"Progressões (PA e PG)"],[2,"Trigonometria"],[2,"Matrizes e sistemas lineares"],[2,"Análise combinatória"],[2,"Probabilidade"],[2,"Geometria plana"],[2,"Geometria espacial"],[3,"Estatística"],[3,"Geometria analítica"],[3,"Matemática financeira"],[3,"Números complexos e polinômios"]],
+ fis:[[1,"Cinemática"],[1,"Leis de Newton"],[1,"Trabalho, energia e potência"],[1,"Quantidade de movimento"],[1,"Gravitação"],[1,"Hidrostática"],[2,"Termologia e calorimetria"],[2,"Termodinâmica"],[2,"Óptica geométrica"],[2,"Ondulatória e som"],[3,"Eletrostática"],[3,"Eletrodinâmica e circuitos"],[3,"Magnetismo e indução"],[3,"Física moderna"]],
+ qui:[[1,"Matéria e separação de misturas"],[1,"Modelos atômicos"],[1,"Tabela periódica"],[1,"Ligações químicas"],[1,"Funções inorgânicas"],[1,"Reações e balanceamento"],[2,"Estequiometria"],[2,"Soluções e concentração"],[2,"Termoquímica"],[2,"Cinética química"],[2,"Equilíbrio químico e pH"],[2,"Eletroquímica"],[3,"Funções orgânicas"],[3,"Isomeria"],[3,"Reações orgânicas e polímeros"],[3,"Química ambiental"]],
+ bio:[[1,"Citologia"],[1,"Bioquímica celular"],[1,"Metabolismo energético"],[1,"Divisão celular"],[1,"Histologia"],[2,"Classificação e vírus"],[2,"Bactérias, protistas e fungos"],[2,"Botânica"],[2,"Zoologia"],[2,"Fisiologia humana"],[3,"Genética mendeliana"],[3,"Biotecnologia"],[3,"Evolução"],[3,"Ecologia"],[3,"Problemas ambientais"]],
+ por:[[1,"Interpretação de texto"],[1,"Gêneros textuais"],[1,"Funções da linguagem"],[1,"Variação linguística"],[1,"Trovadorismo ao Arcadismo"],[2,"Figuras de linguagem"],[2,"Morfologia e classes de palavras"],[2,"Sintaxe e concordância"],[2,"Coesão e coerência"],[2,"Romantismo e Realismo"],[3,"Pré-modernismo e Modernismo"],[3,"Literatura contemporânea"],[3,"Artes e vanguardas"]],
+ ing:[[1,"Leitura e cognatos"],[2,"Vocabulário em contexto"],[3,"Gêneros em inglês: charges, notícias e letras"]],
+ his:[[1,"Antiguidade clássica"],[1,"Idade Média"],[1,"Expansão marítima e Brasil Colônia"],[2,"Iluminismo e Revoluções"],[2,"Brasil Império"],[2,"Revolução Industrial"],[3,"Primeira República"],[3,"Era Vargas"],[3,"Guerras Mundiais"],[3,"Guerra Fria"],[3,"Ditadura militar"],[3,"Redemocratização"]],
+ geo:[[1,"Cartografia"],[1,"Geologia e relevo"],[1,"Clima"],[1,"Hidrografia"],[1,"Biomas brasileiros"],[2,"População e urbanização"],[2,"Agropecuária e questão agrária"],[2,"Indústria e energia"],[3,"Globalização"],[3,"Geopolítica"],[3,"Questões ambientais"]],
+ fil:[[1,"Filosofia antiga"],[1,"Filosofia medieval"],[2,"Racionalismo e empirismo"],[2,"Contratualistas"],[2,"Ética: Kant e utilitarismo"],[3,"Filosofia contemporânea"],[3,"Escola de Frankfurt"]],
+ soc:[[1,"Clássicos: Durkheim, Weber e Marx"],[1,"Cultura e identidade"],[2,"Trabalho e sociedade"],[2,"Desigualdade e estratificação"],[3,"Cidadania e movimentos sociais"],[3,"Política e Estado"],[3,"Indústria cultural e mídia"]]
+};
+
+const COURSES = {
+ "Medicina":["saude",805,267],"Odontologia":["saude",762,248],"Enfermagem":["saude",704,225],"Farmácia":["saude",728,233],
+ "Nutrição":["saude",684,211],"Fisioterapia":["saude",716,225],"Medicina Veterinária":["saude",738,235],
+ "Engenharia Civil":["exatas",728,226],"Engenharia de Computação":["exatas",748,237],"Ciência da Computação":["exatas",758,240],
+ "Direito":["humanas",752,239],"Psicologia":["humanas",738,235],"Administração":["humanas",696,213],"Pedagogia":["humanas",648,194],
+ "Arquitetura":["arq",716,225]
+};
+const OWN = "Usa vestibular próprio na maior parte das vagas. O número mostrado é só uma referência para vagas via SISU/ENEM, quando existem.";
+const UNIS = {
+ USP:[16,"Fuvest"],UNICAMP:[14,"Comvest"],UNESP:[8,"Vunesp"],UERJ:[6,"Exame próprio"],
+ UFRJ:[10],UFMG:[9],UFJF:[0],UnB:[8],UFSC:[5],UFRGS:[5],UFPR:[4],UFPE:[2],UFBA:[-2],UFC:[1],UFF:[2],UFV:[2],
+ UFSCar:[6],UNIFESP:[9],UFES:[-2],UFU:[2],UFOP:[-3],UFG:[-1],UFPA:[-6],UFRN:[-4]
+};
+const GROUPW = {
+ saude:{bio:5,qui:4,mat:3,fis:2,por:2,his:1,geo:1,ing:.6,fil:.6,soc:.6},
+ exatas:{mat:5,fis:4,qui:2,por:2,bio:1,his:1,geo:1,ing:.6,fil:.6,soc:.6},
+ humanas:{por:4,his:4,geo:3,fil:2,soc:2,mat:2,ing:1,bio:1,qui:.5,fis:.5},
+ arq:{mat:4,fis:3,his:3,por:2,geo:2,qui:1,bio:1,fil:1,soc:1,ing:.6}
+};
+const AREAW = {
+ saude:{linguagens:1,humanas:1,natureza:2,matematica:1,redacao:1.5},
+ exatas:{linguagens:1,humanas:1,natureza:1.5,matematica:2,redacao:1},
+ humanas:{linguagens:1.5,humanas:1.5,natureza:1,matematica:1,redacao:2},
+ arq:{linguagens:1,humanas:1.5,natureza:1,matematica:1.5,redacao:1.5}
+};
+
+const TEMAS = ["Desafios para combater a desinformação nas redes sociais no Brasil","Caminhos para reduzir a evasão escolar no ensino médio brasileiro","O impacto do trabalho por aplicativos nas relações de trabalho no Brasil","Desafios para garantir a segurança alimentar no Brasil","A persistência do racismo estrutural na sociedade brasileira","Caminhos para combater a violência contra a mulher no Brasil","Desafios da mobilidade urbana nas grandes cidades brasileiras","O acesso à saúde mental no Brasil","A valorização da pessoa idosa na sociedade brasileira","Desafios para a inclusão de pessoas com deficiência no mercado de trabalho brasileiro","O combate ao desmatamento na Amazônia brasileira","Os impactos da exclusão digital no Brasil","Caminhos para enfrentar a crise hídrica no Brasil","Desafios para a preservação das culturas indígenas no Brasil","A gravidez na adolescência no Brasil","O problema do lixo e da reciclagem nas cidades brasileiras","Desafios para o enfrentamento da obesidade infantil no Brasil","A intolerância religiosa no Brasil","O sistema prisional brasileiro e os desafios da ressocialização","Desafios para a democratização do acesso à cultura no Brasil","A desvalorização do trabalho docente no Brasil","O vício em apostas on-line entre os brasileiros","Os desafios enfrentados pela população em situação de rua no Brasil","A queda da cobertura vacinal no Brasil","O desperdício de alimentos no Brasil","A violência nas escolas brasileiras","Os efeitos do uso excessivo de telas por crianças e adolescentes no Brasil","Desafios para a valorização da ciência no Brasil","O acesso à moradia digna nas cidades brasileiras","A LGBTfobia na sociedade brasileira","Os desafios do saneamento básico no Brasil","A importância da educação financeira para os jovens brasileiros","A inteligência artificial e o futuro do trabalho no Brasil","Desafios para a participação política dos jovens no Brasil","A invisibilidade do trabalho de cuidado realizado pelas mulheres no Brasil","O combate ao trabalho infantil no Brasil","Os impactos das queimadas no Brasil","Desafios para a valorização da herança africana no Brasil","A violência no trânsito brasileiro","O etarismo no mercado de trabalho brasileiro"];
+
+// banco: [matéria, tema, enunciado, alternativas, correta, explicação]
+const BANK = [
+["mat","Razão, proporção e porcentagem","Uma receita para 6 pessoas usa 450 g de farinha. Mantendo a proporção, quantos gramas são necessários para 10 pessoas?",["600 g","675 g","700 g","750 g","900 g"],3,"Cada pessoa usa 450 ÷ 6 = 75 g. Para 10 pessoas: 75 × 10 = 750 g."],
+["mat","Razão, proporção e porcentagem","Um produto de R$ 200 sofre aumento de 10% e, depois, desconto de 10% sobre o novo preço. Qual é o preço final?",["R$ 180","R$ 196","R$ 198","R$ 200","R$ 202"],2,"200 × 1,1 = 220; 220 × 0,9 = 198. Aumento e desconto de mesma taxa não se anulam."],
+["mat","Função afim","Um táxi cobra R$ 5,00 de bandeirada mais R$ 2,40 por quilômetro. Se uma corrida custou R$ 29,00, quantos quilômetros foram percorridos?",["8 km","9 km","10 km","11 km","12 km"],2,"5 + 2,4x = 29 → 2,4x = 24 → x = 10 km."],
+["mat","Função quadrática","A altura de um projétil é h(t) = −t² + 6t + 7, em metros, com t em segundos. Qual é a altura máxima?",["7 m","12 m","16 m","18 m","25 m"],2,"O vértice está em t = −b/2a = 3. h(3) = −9 + 18 + 7 = 16 m."],
+["mat","Progressões (PA e PG)","Uma pessoa guarda R$ 50 no 1º mês e aumenta R$ 20 a cada mês. Quanto guardará no 12º mês?",["R$ 220","R$ 240","R$ 250","R$ 270","R$ 290"],3,"PA: a₁₂ = 50 + 11 × 20 = 270."],
+["mat","Probabilidade","Uma urna tem 5 bolas azuis e 3 vermelhas. Retiram-se duas, sem reposição. Qual a probabilidade de ambas serem azuis?",["5/14","5/16","25/64","3/8","1/2"],0,"(5/8) × (4/7) = 20/56 = 5/14."],
+["mat","Estatística","As notas 6, 7, 7, 8 e 10 tiveram o 10 trocado por 8. O que acontece com média e mediana?",["Ambas aumentam","A média diminui e a mediana não muda","A média não muda e a mediana diminui","Ambas diminuem","A média diminui e a mediana aumenta"],1,"A soma cai 2, então a média cai 0,4. O termo central continua 7."],
+["mat","Geometria espacial","Um reservatório cilíndrico tem raio de 2 m e altura de 3 m. Usando π = 3,14, qual sua capacidade? (1 m³ = 1.000 L)",["12.560 L","18.840 L","25.120 L","37.680 L","75.360 L"],3,"V = πr²h = 3,14 × 4 × 3 = 37,68 m³ = 37.680 L."],
+["mat","Função exponencial e logaritmo","Uma cultura com 500 bactérias dobra a cada 3 horas. Quantas haverá após 12 horas?",["2.000","4.000","6.000","8.000","16.000"],3,"12 h correspondem a 4 duplicações: 500 × 2⁴ = 8.000."],
+["mat","Análise combinatória","Quantos anagramas tem a palavra AMOR?",["12","16","24","32","120"],2,"São 4 letras distintas: 4! = 24."],
+["mat","Matemática financeira","R$ 1.000 aplicados a juros compostos de 10% ao mês resultam em quanto após 2 meses?",["R$ 1.020","R$ 1.100","R$ 1.200","R$ 1.210","R$ 1.300"],3,"1.000 × 1,1² = 1.210."],
+["mat","Geometria plana","Uma praça retangular mede 30 m por 40 m. Qual o comprimento da diagonal que a atravessa?",["35 m","50 m","70 m","100 m","140 m"],1,"Pitágoras: √(30² + 40²) = √2500 = 50 m."],
+["fis","Cinemática","Um carro mantém 72 km/h. Que distância percorre em 5 segundos?",["20 m","72 m","100 m","144 m","360 m"],2,"72 km/h = 20 m/s. Em 5 s: 20 × 5 = 100 m."],
+["fis","Leis de Newton","Uma força resultante de 20 N atua sobre um corpo de 4 kg. Qual a aceleração?",["0,2 m/s²","4 m/s²","5 m/s²","16 m/s²","80 m/s²"],2,"F = m·a → a = 20 / 4 = 5 m/s²."],
+["fis","Trabalho, energia e potência","Um objeto cai, a partir do repouso, de 5 m de altura (g = 10 m/s², sem atrito). Com que velocidade chega ao solo?",["5 m/s","10 m/s","20 m/s","50 m/s","100 m/s"],1,"mgh = mv²/2 → v = √(2gh) = √100 = 10 m/s."],
+["fis","Eletrodinâmica e circuitos","Um chuveiro de 5.500 W fica ligado 20 minutos por dia durante 30 dias. Qual o consumo?",["11 kWh","55 kWh","110 kWh","165 kWh","330 kWh"],1,"5,5 kW × (1/3 h) × 30 = 55 kWh."],
+["fis","Óptica geométrica","Uma pessoa está a 2 m de um espelho plano. Qual a distância entre ela e sua imagem?",["1 m","2 m","3 m","4 m","8 m"],3,"A imagem fica 2 m atrás do espelho: 2 + 2 = 4 m."],
+["fis","Ondulatória e som","Uma onda de 50 Hz tem comprimento de onda de 2 m. Qual sua velocidade?",["25 m/s","48 m/s","52 m/s","100 m/s","200 m/s"],3,"v = λ·f = 2 × 50 = 100 m/s."],
+["fis","Termologia e calorimetria","Quanto calor é necessário para aquecer 500 g de água de 20 °C a 70 °C? (c = 1 cal/g·°C)",["2.500 cal","10.000 cal","25.000 cal","35.000 cal","50.000 cal"],2,"Q = m·c·ΔT = 500 × 1 × 50 = 25.000 cal."],
+["fis","Hidrostática","Qual a pressão exercida apenas pela água a 10 m de profundidade? (d = 1.000 kg/m³, g = 10 m/s²)",["10 Pa","1.000 Pa","10.000 Pa","100.000 Pa","1.000.000 Pa"],3,"p = d·g·h = 1000 × 10 × 10 = 100.000 Pa (cerca de 1 atm)."],
+["fis","Eletrodinâmica e circuitos","Dois resistores de 6 Ω são ligados em paralelo. Qual a resistência equivalente?",["1 Ω","3 Ω","6 Ω","12 Ω","36 Ω"],1,"Resistores iguais em paralelo: R/n = 6/2 = 3 Ω."],
+["qui","Matéria e separação de misturas","Qual método separa uma mistura de água e óleo?",["Filtração","Destilação simples","Decantação com funil de separação","Sublimação","Peneiração"],2,"Líquidos imiscíveis de densidades diferentes se separam por decantação no funil de bromo."],
+["qui","Modelos atômicos","O experimento da lâmina de ouro levou Rutherford a propor que o átomo:",["é uma esfera maciça e indivisível","é uma massa positiva com elétrons incrustados","tem um núcleo pequeno, denso e positivo, com elétrons ao redor","tem elétrons em níveis de energia quantizados","não possui carga elétrica em nenhuma região"],2,"Como a maioria das partículas atravessou a lâmina, o átomo é em grande parte vazio, com núcleo pequeno e denso."],
+["qui","Tabela periódica","Qual elemento tem a maior eletronegatividade?",["Sódio","Flúor","Oxigênio","Césio","Hélio"],1,"A eletronegatividade cresce para cima e para a direita (sem gases nobres); o flúor é o maior."],
+["qui","Estequiometria","Qual a massa de 2 mol de CO₂? (C = 12, O = 16)",["22 g","44 g","66 g","88 g","132 g"],3,"Massa molar: 12 + 2 × 16 = 44 g/mol; 2 mol = 88 g."],
+["qui","Soluções e concentração","Dissolvem-se 20 g de NaCl em água até 500 mL de solução. Qual a concentração?",["10 g/L","20 g/L","40 g/L","100 g/L","400 g/L"],2,"C = 20 g / 0,5 L = 40 g/L."],
+["qui","Equilíbrio químico e pH","Uma solução de pH 3 tem quantas vezes mais íons H⁺ que uma de pH 5?",["2 vezes","10 vezes","20 vezes","100 vezes","1.000 vezes"],3,"Cada unidade de pH equivale a 10 vezes: 10² = 100."],
+["qui","Funções orgânicas","O etanol (CH₃–CH₂–OH) pertence a qual função orgânica?",["Aldeído","Cetona","Álcool","Ácido carboxílico","Éter"],2,"A hidroxila (–OH) ligada a carbono saturado caracteriza os álcoois."],
+["qui","Química ambiental","Quais gases são os principais responsáveis pela chuva ácida?",["CO e O₂","N₂ e O₂","SO₂ e NOx","CH₄ e H₂","He e Ar"],2,"SO₂ e óxidos de nitrogênio reagem com água formando ácidos sulfúrico e nítrico."],
+["qui","Termoquímica","Em uma reação exotérmica:",["o sistema absorve calor e ΔH > 0","o sistema libera calor e ΔH < 0","não há troca de calor","ΔH é sempre zero","a temperatura do ambiente sempre diminui"],1,"Exotérmica libera energia: a entalpia dos produtos é menor, ΔH < 0."],
+["bio","Citologia","Qual organela realiza a respiração celular e produz a maior parte do ATP?",["Ribossomo","Complexo golgiense","Mitocôndria","Lisossomo","Centríolo"],2,"As mitocôndrias realizam o ciclo de Krebs e a cadeia respiratória."],
+["bio","Metabolismo energético","Na fotossíntese, as plantas usam luz para produzir:",["CO₂ e água a partir de glicose","glicose e O₂ a partir de CO₂ e água","ATP apenas, sem liberar gases","proteínas a partir de nitrogênio do ar","álcool e CO₂"],1,"6CO₂ + 6H₂O + luz → C₆H₁₂O₆ + 6O₂."],
+["bio","Genética mendeliana","No cruzamento Aa × Aa, com A dominante, qual a proporção fenotípica esperada?",["1:1","1:2:1","3:1","9:3:3:1","Todos iguais"],2,"Genótipos 1 AA : 2 Aa : 1 aa → 3 com fenótipo dominante : 1 recessivo."],
+["bio","Ecologia","Qual o papel de fungos e bactérias decompositores nos ecossistemas?",["Produzir matéria orgânica pela fotossíntese","Reciclar nutrientes ao degradar matéria orgânica morta","Ser consumidores primários","Fixar apenas carbono atmosférico","Ocupar o topo das cadeias alimentares"],1,"Decompositores devolvem nutrientes minerais ao solo, fechando os ciclos."],
+["bio","Evolução","O uso indiscriminado de antibióticos aumenta bactérias resistentes porque:",["o antibiótico causa mutações dirigidas para a resistência","bactérias resistentes já existentes sobrevivem e se reproduzem mais","as bactérias aprendem a resistir durante a vida","o antibiótico transforma bactérias em vírus","a resistência é adquirida pelo uso e não é herdada"],1,"É seleção natural: a variação já existia e o antibiótico elimina as sensíveis."],
+["bio","Fisiologia humana","Qual hormônio, produzido pelo pâncreas, reduz a glicose no sangue?",["Glucagon","Adrenalina","Insulina","Tiroxina","Cortisol"],2,"A insulina facilita a entrada de glicose nas células e reduz a glicemia."],
+["bio","Classificação e vírus","Por que os vírus são considerados parasitas intracelulares obrigatórios?",["Porque fazem fotossíntese","Porque só se reproduzem dentro de células hospedeiras","Porque têm parede celular de celulose","Porque têm muitas organelas","Porque vivem apenas no solo"],1,"Vírus são acelulares e dependem da maquinaria da célula hospedeira para se replicar."],
+["bio","Biotecnologia","Um organismo transgênico é aquele que:",["foi clonado de outro indivíduo","recebeu e expressa um gene de outra espécie","sofreu mutação natural","foi obtido por cruzamento comum","não tem DNA"],1,"Transgênicos recebem genes de outra espécie por engenharia genética."],
+["bio","Divisão celular","A meiose, a partir de uma célula diploide, origina:",["2 células diploides idênticas","4 células haploides","2 células haploides","4 células diploides","1 célula triploide"],1,"Meiose tem duas divisões e reduz pela metade o número de cromossomos."],
+["por","Variação linguística","A fala “nós vai” é usada em várias regiões do Brasil. Do ponto de vista linguístico, é correto afirmar que ela:",["é um erro que impede a comunicação","é uma variedade legítima, embora diferente da norma-padrão","só é usada por estrangeiros","é mais correta que a norma-padrão","não segue nenhuma regra"],1,"Toda variedade tem regras próprias; tratá-la como “erro” é preconceito linguístico. Em textos formais, usa-se a norma-padrão."],
+["por","Funções da linguagem","“Beba água! Seu corpo agradece.” Em um cartaz, qual função da linguagem predomina?",["Referencial","Emotiva","Conativa (apelativa)","Metalinguística","Fática"],2,"O uso do imperativo para convencer o leitor caracteriza a função conativa."],
+["por","Figuras de linguagem","Em “A vida é uma viagem”, a figura de linguagem é:",["Metáfora","Hipérbole","Eufemismo","Pleonasmo","Onomatopeia"],0,"Há comparação implícita, sem conectivo: metáfora."],
+["por","Coesão e coerência","“Estudou bastante; no entanto, não foi aprovado.” A expressão “no entanto” indica:",["causa","conclusão","oposição","tempo","finalidade"],2,"“No entanto” é conjunção adversativa: introduz ideia contrária à esperada."],
+["por","Romantismo e Realismo","Em Dom Casmurro, de Machado de Assis, a dúvida sobre a traição de Capitu persiste porque:",["o narrador é onisciente e neutro","a história é narrada por Bentinho, um narrador parcial","o livro é uma peça de teatro","Capitu narra a própria história","o autor revela a verdade no final"],1,"Bentinho conta a história em 1ª pessoa, com ciúme e interesse próprio: um narrador não confiável."],
+["por","Pré-modernismo e Modernismo","A Semana de Arte Moderna de 1922 propunha:",["a volta às formas clássicas","a ruptura com o academicismo e a valorização de uma arte brasileira","a defesa do Parnasianismo","o fim da literatura escrita","imitar fielmente a arte europeia"],1,"Os modernistas romperam com padrões acadêmicos e buscaram uma linguagem nacional."],
+["por","Sintaxe e concordância","Qual frase segue a norma-padrão?",["Fazem dois anos que me mudei.","Haviam muitas pessoas na fila.","Faz dois anos que me mudei.","Houveram problemas na prova.","Devem haver soluções."],2,"“Fazer” indicando tempo e “haver” no sentido de existir são impessoais: ficam no singular."],
+["por","Gêneros textuais","Uma receita culinária pertence a qual tipo textual predominante?",["Narrativo","Injuntivo (instrucional)","Argumentativo","Descritivo literário","Poético"],1,"Ela orienta o leitor a executar ações, com verbos no imperativo."],
+["ing","Leitura e cognatos","Na frase “She pretended to be asleep”, o verbo “pretended” significa:",["pretendeu","fingiu","pretextou","prometeu","preferiu"],1,"“To pretend” é falso cognato: significa fingir."],
+["ing","Vocabulário em contexto","“I thought the test would be hard. Actually, it was easy.” A palavra “actually” significa:",["atualmente","na verdade","finalmente","rapidamente","raramente"],1,"“Actually” é falso cognato: significa “na verdade”."],
+["ing","Vocabulário em contexto","“Although it was raining, the concert went on.” A palavra “although” expressa:",["causa","concessão (embora)","tempo","finalidade","condição"],1,"“Although” = embora: o show aconteceu apesar da chuva."],
+["ing","Gêneros em inglês: charges, notícias e letras","Um aviso em uma biblioteca diz: “Please keep your voice down”. Ele pede que as pessoas:",["falem mais alto","façam silêncio ou falem baixo","saiam do local","devolvam os livros","abaixem a cabeça"],1,"“Keep your voice down” significa falar baixo."],
+["his","Antiguidade clássica","A democracia ateniense do século V a.C. era limitada porque:",["permitia o voto de todos os habitantes","excluía mulheres, escravizados e estrangeiros","era governada por um rei","não tinha assembleias","só os escravizados votavam"],1,"Só homens livres, adultos e filhos de atenienses eram cidadãos."],
+["his","Expansão marítima e Brasil Colônia","A produção açucareira colonial no Nordeste baseou-se em:",["pequenas propriedades e trabalho livre","latifúndio, monocultura, mão de obra escravizada e exportação","indústria e mercado interno","policultura voltada à subsistência","cooperativas indígenas"],1,"O sistema de plantation unia latifúndio, monocultura, escravidão e exportação."],
+["his","Brasil Império","A Lei Áurea (1888) aboliu a escravidão, mas:",["indenizou os ex-escravizados com terras","não garantiu políticas de integração aos libertos","foi revogada no ano seguinte","só valeu para o Nordeste","criou cotas no serviço público"],1,"Sem acesso a terra, educação e trabalho digno, a abolição manteve desigualdades que persistem."],
+["his","Era Vargas","Qual medida trabalhista marcou o governo de Getúlio Vargas em 1943?",["Criação do FGTS","Consolidação das Leis do Trabalho (CLT)","Reforma trabalhista","Fim do salário mínimo","Lei de Terras"],1,"A CLT reuniu a legislação trabalhista, com carteira de trabalho, férias e jornada regulada."],
+["his","Ditadura militar","O Ato Institucional nº 5 (1968):",["devolveu eleições diretas","fechou o Congresso e suspendeu o habeas corpus para crimes políticos","criou a Constituição de 1988","anistiou presos políticos","encerrou a censura"],1,"O AI-5 foi o ato mais duro do regime, ampliando a repressão e a censura."],
+["his","Revolução Industrial","A Primeira Revolução Industrial começou na Inglaterra no século XVIII e teve como marca:",["a internet","a máquina a vapor e a produção fabril","a energia nuclear","a robótica","o petróleo como única fonte"],1,"A máquina a vapor e as fábricas têxteis mudaram o trabalho e as cidades."],
+["his","Guerra Fria","A Guerra Fria foi caracterizada por:",["guerra direta entre EUA e URSS em seus territórios","disputa ideológica, armamentista e por áreas de influência entre EUA e URSS","aliança permanente entre EUA e URSS","domínio exclusivo da China","fim das armas nucleares"],1,"Foi um conflito indireto e bipolar, com guerras por procuração e corrida armamentista."],
+["his","Primeira República","A “política do café com leite” refere-se:",["à alternância de São Paulo e Minas Gerais na Presidência","à exportação de leite para a Europa","a uma revolta popular","ao fim do voto de cabresto","à industrialização do Nordeste"],0,"Oligarquias paulista e mineira revezavam-se no poder federal."],
+["geo","Cartografia","Em um mapa de escala 1:100.000, 5 cm correspondem a quanto no terreno?",["500 m","5 km","50 km","0,5 km","500 km"],1,"5 × 100.000 = 500.000 cm = 5 km."],
+["geo","Biomas brasileiros","Vegetação adaptada à seca, com cactos e plantas que perdem as folhas, em clima semiárido. Esse bioma é:",["Amazônia","Mata Atlântica","Caatinga","Pampa","Pantanal"],2,"A Caatinga é exclusivamente brasileira e típica do semiárido nordestino."],
+["geo","Clima","Temperaturas mais altas no centro das grandes cidades do que na periferia rural indicam:",["inversão térmica","ilha de calor","chuva orográfica","El Niño","massa polar"],1,"Asfalto, concreto, pouca vegetação e poluição retêm calor: é a ilha de calor urbana."],
+["geo","População e urbanização","Quando as manchas urbanas de duas ou mais cidades se encontram fisicamente, ocorre:",["êxodo rural","conurbação","gentrificação","desmetropolização","favelização"],1,"Conurbação é a junção física de cidades vizinhas."],
+["geo","Agropecuária e questão agrária","A expansão da fronteira agrícola brasileira nas últimas décadas avançou principalmente sobre:",["Pampa e Mata Atlântica","Cerrado e Amazônia","Mangues e restingas","Caatinga apenas","Campos de altitude"],1,"Soja e pecuária avançaram sobre o Cerrado e a Amazônia, como na região do Matopiba."],
+["geo","Indústria e energia","A matriz elétrica brasileira caracteriza-se por:",["predomínio do carvão","grande participação de fontes renováveis, sobretudo hidrelétricas","dependência total de usinas nucleares","uso majoritário de petróleo","ausência de energia eólica"],1,"Hidrelétricas lideram, com crescimento de eólica e solar."],
+["geo","Questões ambientais","A destruição da camada de ozônio esteve ligada principalmente a:",["CO₂ dos carros","CFCs usados em aerossóis e refrigeração","vapor d'água","oxigênio das florestas","nitrogênio do solo"],1,"Os CFCs foram banidos pelo Protocolo de Montreal por destruírem o ozônio."],
+["geo","Geologia e relevo","O Brasil não tem vulcões ativos nem grandes terremotos principalmente porque:",["é um país tropical","está no interior da placa Sul-Americana, longe das bordas","tem muitos rios","tem relevo apenas de planícies","fica no hemisfério sul"],1,"A atividade tectônica intensa se concentra nas bordas das placas."],
+["fil","Filosofia antiga","A maiêutica de Sócrates consistia em:",["escrever tratados sobre a natureza","fazer perguntas que levavam o interlocutor a descobrir suas contradições","defender que nada pode ser conhecido","criar leis para a cidade","estudar os astros"],1,"Pelo diálogo, Sócrates ajudava a “dar à luz” ideias."],
+["fil","Filosofia antiga","No Mito da Caverna, de Platão, as sombras representam:",["o mundo das ideias","o conhecimento verdadeiro","as aparências do mundo sensível","a matemática","os deuses"],2,"As sombras são aparências; sair da caverna é chegar ao conhecimento das ideias."],
+["fil","Racionalismo e empirismo","“Penso, logo existo” resume o pensamento de:",["Locke","Descartes","Hume","Aristóteles","Marx"],1,"Descartes chega a essa certeza pela dúvida metódica: marco do racionalismo."],
+["fil","Contratualistas","Para Hobbes, no estado de natureza:",["os homens viviam em harmonia","havia a guerra de todos contra todos","a propriedade era garantida pelo Estado","a vontade geral governava","não havia medo"],1,"Para evitar essa guerra, os homens cederiam poder a um soberano forte (o Leviatã)."],
+["fil","Ética: Kant e utilitarismo","O imperativo categórico de Kant diz que devemos agir:",["buscando a maior felicidade para o maior número","segundo uma máxima que possa valer como lei universal","conforme as emoções","segundo os costumes locais","para obter vantagem própria"],1,"A moral kantiana se baseia no dever e na universalidade da ação."],
+["fil","Filosofia contemporânea","“A existência precede a essência” é uma tese de:",["Sartre","Platão","Santo Agostinho","Bacon","Rousseau"],0,"Para o existencialismo de Sartre, o ser humano se define por suas escolhas."],
+["soc","Clássicos: Durkheim, Weber e Marx","Para Durkheim, o fato social é:",["individual e voluntário","exterior, geral e coercitivo","exclusivamente econômico","um tipo de ação racional","um conflito de classes"],1,"Fatos sociais existem fora do indivíduo e se impõem a ele."],
+["soc","Clássicos: Durkheim, Weber e Marx","Para Marx, a mais-valia é:",["o salário justo do trabalhador","o valor produzido pelo trabalhador além do que recebe como salário","um imposto do Estado","o lucro do comércio internacional","a poupança do operário"],1,"É a base da exploração do trabalho no capitalismo, segundo Marx."],
+["soc","Cultura e identidade","Julgar outras culturas tendo a própria como referência superior é:",["relativismo cultural","etnocentrismo","aculturação","multiculturalismo","sincretismo"],1,"O etnocentrismo toma a própria cultura como medida de todas as outras."],
+["soc","Desigualdade e estratificação","O coeficiente de Gini é usado para medir:",["a inflação","a concentração de renda","a taxa de natalidade","o PIB","a escolaridade"],1,"Varia de 0 (igualdade total) a 1 (desigualdade máxima)."],
+["soc","Cidadania e movimentos sociais","Segundo T. H. Marshall, a cidadania moderna reúne direitos:",["civis, políticos e sociais","apenas econômicos","religiosos e militares","exclusivamente políticos","apenas de propriedade"],0,"Marshall descreve a conquista histórica de direitos civis, políticos e sociais."],
+["soc","Trabalho e sociedade","O toyotismo diferencia-se do fordismo por:",["produção em massa e estoques grandes","produção flexível, just in time e trabalhador multifuncional","fim das fábricas","trabalho exclusivamente manual","proibição de tecnologia"],1,"O toyotismo produz sob demanda e exige trabalhadores polivalentes."],
+["soc","Indústria cultural e mídia","Para Adorno e Horkheimer, a indústria cultural:",["democratiza a crítica","padroniza a cultura como mercadoria e estimula o conformismo","é sempre revolucionária","acaba com o consumo","valoriza apenas a arte popular espontânea"],1,"Conceito da Escola de Frankfurt sobre a produção cultural em série."]
+];
+
+/* ================= ESTADO ================= */
+const KEY = "rumo-aprovacao-v1";
+const blank = () => ({v:1,perfil:null,xp:0,dias:{},done:{},stats:{},erros:[],plano:null,redacoes:[],simulados:[],cortes:{},inicio:null,updatedAt:0});
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch(e) {}
+let tab = "trilha", db = null, dbRef = null, dbOk = false, saveT = null, AI = null;
+
+function save(){
+  S.updatedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { if (dbRef && dbOk) dbRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{}); }, 1500);
+}
+
+/* ================= UTIL ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseD = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const today = () => ymd(new Date());
+const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = (x.getDay()+6)%7; x.setDate(x.getDate()-w); return x; };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const MES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const fmtD = d => d.getDate()+" "+MES[d.getMonth()];
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+function toast(t){ const el=$("#toast"); el.textContent=t; el.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display="none",2600); }
+const ICON = {
+  star:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8L12 2Z"/></svg>',
+  lock:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg>',
+  crown:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="m3 7 5 4 4-7 4 7 5-4-2 12H5L3 7Z"/></svg>',
+  pen:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M4 17.5V20h2.5L17.8 8.7l-2.5-2.5L4 17.5ZM19.7 6.8a1 1 0 0 0 0-1.4l-1.1-1.1a1 1 0 0 0-1.4 0l-1 1 2.5 2.5 1-1Z"/></svg>',
+  timer:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm1 9.4V8h-2v6.2l4.3 2.6 1-1.7L13 13.4ZM9 1h6v2H9z"/></svg>',
+  redo:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg>',
+  heart:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z"/></svg>',
+  spark:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Zm7 12c.3 2.2 1 3 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-.8 3-3Z"/></svg>',
+  x:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5Z"/></svg>',
+  medal:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h4l1 4 1-4h4l-3 7a6 6 0 1 1-4 0L7 2Zm5 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>'
+};
+
+/* ================= LÓGICA ================= */
+const grp = () => COURSES[S.perfil?.curso]?.[0] || "saude";
+function streak(){
+  let d = new Date(), n = 0;
+  if (!S.dias[ymd(d)]) d = addDays(d,-1);
+  while (S.dias[ymd(d)]) { n++; d = addDays(d,-1); }
+  return n;
+}
+function addXp(n){ S.xp += n; const t = today(); S.dias[t] = (S.dias[t]||0) + n; }
+function stat(m, ok){ const s = S.stats[m] || [0,0]; S.stats[m] = [s[0]+(ok?1:0), s[1]+1]; }
+function league(){ const x=S.xp; return x<500?"Bronze":x<1500?"Prata":x<3000?"Ouro":x<6000?"Safira":x<10000?"Rubi":"Diamante"; }
+
+function weeksInfo(){
+  const ini = parseD(S.inicio || ymd(monday(new Date())));
+  const enem = parseD(S.perfil?.enem || "2027-11-07");
+  const n = Math.max(4, Math.min(104, Math.ceil((enem - ini)/(7*864e5))));
+  const cur = Math.floor((monday(new Date()) - ini)/(7*864e5));
+  return {ini, enem, n, cur};
+}
+function topicOrder(m){
+  const f = S.perfil?.foco, ano = S.perfil?.ano;
+  let t = SYL[m].slice();
+  if ((f === "pism" || f === "ambos") && ["1","2","3"].includes(ano)) {
+    const a = +ano;
+    t = t.filter(x => x[0] === a).concat(t.filter(x => x[0] < a), f === "ambos" ? t.filter(x => x[0] > a) : []);
+  }
+  return t.map(x => x[1]);
+}
+function defaultWeeks(n){
+  const W = GROUPW[grp()], acc = {}, idx = {}, order = {};
+  Object.keys(W).forEach(m => { acc[m]=0; idx[m]=0; order[m]=topicOrder(m); });
+  const total = Object.values(W).reduce((a,b)=>a+b,0), out = [];
+  for (let w=0; w<n; w++){
+    const lic = [];
+    for (let k=0; k<4; k++){
+      let best=null;
+      for (const m in W){ acc[m]+=W[m]; if(!best||acc[m]>acc[best]) best=m; }
+      acc[best]-=total;
+      const o = order[best]; lic.push({m:best, t:o[idx[best]++ % o.length]});
+    }
+    const ms = [...new Set(lic.map(l=>SUB[l.m].n))];
+    out.push({foco: (w >= n-3 ? "Reta final: " : "") + ms.slice(0,2).join(" e "), licoes:lic});
+  }
+  return out;
+}
+function buildPath(){
+  const {ini, n, cur} = weeksInfo();
+  const base = defaultWeeks(n);
+  const ai = S.plano && S.plano.semanas ? S.plano.semanas : null;
+  const weeks = [];
+  for (let w=0; w<n; w++){
+    const src = ai && ai[w] && Array.isArray(ai[w].licoes) && ai[w].licoes.length ? ai[w] : base[w];
+    const nodes = src.licoes.slice(0,5).map((l,k) => ({id:`w${w}-l${k}`, k:"l", m:SUB[l.m]?l.m:"mat", t:String(l.t||"Revisão")}));
+    if (w % 2 === 1) nodes.push({id:`w${w}-v`, k:"v", m:"mat", t:"Revisão dos erros"});
+    nodes.push({id:`w${w}-r`, k:"r", m:"red", t:"Redação da semana"});
+    if (w % 4 === 3) nodes.push({id:`w${w}-s`, k:"s", m:"mat", t:"Simulado do mês"});
+    weeks.push({w, start:addDays(ini, w*7), foco:src.foco || base[w].foco, nodes, ai: src !== base[w], cur: w===cur});
+  }
+  return weeks;
+}
+function scores(){
+  const out = {}, agg = {};
+  for (const m in S.stats){ const a = SUB[m]?.a; if(!a) continue; agg[a] = agg[a]||[0,0]; agg[a][0]+=S.stats[m][0]; agg[a][1]+=S.stats[m][1]; }
+  for (const a of ["linguagens","humanas","natureza","matematica"]) out[a] = agg[a] && agg[a][1] >= 5 ? Math.round(350 + 530*agg[a][0]/agg[a][1]) : null;
+  const r = S.redacoes.slice(-3);
+  out.redacao = r.length ? Math.round(r.reduce((s,x)=>s+x.nota,0)/r.length) : null;
+  return out;
+}
+function cutFor(u, c){
+  const key = u+"|"+c, man = S.cortes[key];
+  const [g, base, pism] = COURSES[c] || ["saude",700,220];
+  const sisu = Math.min(850, Math.max(560, base + (UNIS[u]?.[0]||0)));
+  return {sisu: man || sisu, auto: sisu, manual: !!man, w: AREAW[g], own: UNIS[u]?.[1], pism: u==="UFJF" ? pism : null};
+}
+function weighted(sc, w){
+  let s=0, t=0, miss=0;
+  for (const a in w){ if (sc[a]==null){ miss++; continue; } s+=sc[a]*w[a]; t+=w[a]; }
+  return {v: t ? Math.round(s/t) : null, miss};
+}
+
+/* ================= IA (Claude) ================= */
+async function askJSON(prompt){
+  if (!AI) throw {code:"no_ai"};
+  try {
+    if (AI.json) return await AI.json(prompt, {modelTier:"default"});
+  } catch(e) { if (e && (e.code==="not_granted"||e.code==="rate_limited")) throw e; }
+  const r = await AI(prompt, {modelTier:"default"});
+  const t = r.text || "", a = t.indexOf("{"), b = t.lastIndexOf("}");
+  return JSON.parse(t.slice(a, b+1));
+}
+function aiErr(e){
+  if (e && e.code==="rate_limited") return "Limite de uso da IA atingido por agora. Tente de novo em alguns minutos.";
+  if (e && e.code==="not_granted") return "A IA não foi autorizada neste navegador.";
+  return "A IA não respondeu direito desta vez. Tente de novo.";
+}
+
+/* ================= RENDER ================= */
+function header(){ $("#sStreak").textContent = streak(); $("#sXp").textContent = S.xp; }
+function go(t){ tab = t; document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.t===t ? "page" : "false")); render(); window.scrollTo(0,0); }
+function render(){
+  header();
+  if (!S.perfil) return onboarding();
+  ({trilha:rTrilha, redacao:rRedacao, simulado:rSimulado, meta:rMeta, perfil:rPerfil})[tab]();
+}
+
+/* ---- Onboarding ---- */
+let ob = {step:0, nome:"", curso:"Medicina", uni:"UFJF", foco:"ambos", ano:"3", enem:"2027-11-07"};
+function onboarding(){
+  const v = $("#view"), s = ob.step;
+  const chips = (arr, key) => `<div class="chips">${arr.map(x=>`<button class="chip" data-k="${key}" data-v="${esc(x[0])}" aria-pressed="${ob[key]===x[0]}">${esc(x[1])}</button>`).join("")}</div>`;
+  let body = "";
+  if (s===0) body = `<h1>Bora passar no PISM e no ENEM?</h1><p class="mute">Uma trilha diária, semana a semana, montada pelo curso que você quer, até o dia da prova.</p><label class="f" for="obN">Como você quer ser chamado?</label><input id="obN" type="text" maxlength="30" value="${esc(ob.nome)}" placeholder="Seu nome">`;
+  if (s===1) body = `<h2>Qual curso você quer fazer?</h2><p class="mute">A ordem e o peso das matérias da trilha mudam conforme o curso.</p>${chips(Object.keys(COURSES).map(c=>[c,c]),"curso")}`;
+  if (s===2) body = `<h2>Faculdade dos sonhos</h2>${chips(Object.keys(UNIS).map(u=>[u,u]),"uni")}
+    <label class="f">Qual prova é o foco?</label>${chips([["enem","ENEM"],["pism","PISM (UFJF)"],["ambos","Os dois"]],"foco")}
+    <label class="f">Em que ano você está?</label>${chips([["1","1º ano"],["2","2º ano"],["3","3º ano"],["c","Cursinho"]],"ano")}
+    <label class="f" for="obE">Data do ENEM (estimada, você pode mudar depois)</label><input id="obE" type="date" value="${esc(ob.enem)}">`;
+  v.innerHTML = `<div class="wrap" style="padding:28px 16px 40px">
+    <div class="bar" style="margin-bottom:22px"><i style="width:${(s+1)*33.3}%"></i></div>
+    ${body}
+    <div class="row" style="margin-top:24px">${s>0?`<button class="btn w" id="obB">Voltar</button>`:""}<button class="btn" id="obG" style="flex:1">${s<2?"Continuar":"Montar minha trilha"}</button></div></div>`;
+  v.querySelectorAll(".chip").forEach(b => b.onclick = () => { ob[b.dataset.k] = b.dataset.v; onboarding(); });
+  const n = $("#obN"); if (n) { n.oninput = () => ob.nome = n.value; n.focus(); }
+  const e = $("#obE"); if (e) e.onchange = () => ob.enem = e.value;
+  if ($("#obB")) $("#obB").onclick = () => { ob.step--; onboarding(); };
+  $("#obG").onclick = () => {
+    if (s===0 && !ob.nome.trim()) return toast("Digite seu nome");
+    if (s<2){ ob.step++; return onboarding(); }
+    S.perfil = {nome:ob.nome.trim(), curso:ob.curso, uni:ob.uni, foco:ob.foco, ano:ob.ano, enem:ob.enem||"2027-11-07", meta:50, horas:2, ia:true};
+    S.inicio = ymd(monday(new Date()));
+    save(); go("trilha");
+  };
+}
+
+/* ---- Trilha ---- */
+const OFF = [0,52,78,52,0,-52,-78,-52];
+function rTrilha(){
+  const P = S.perfil, weeks = buildPath(), {enem, cur} = weeksInfo();
+  const all = weeks.flatMap(w=>w.nodes), firstOpen = all.find(n=>!S.done[n.id]);
+  const doneN = all.filter(n=>S.done[n.id]).length;
+  const dias = Math.max(0, Math.ceil((enem - parseD(today()))/864e5));
+  const pos = firstOpen ? weeks.findIndex(w=>w.nodes.includes(firstOpen)) : weeks.length;
+  const meta = P.meta||50, hoje = S.dias[today()]||0;
+  const ai = S.plano;
+  let html = `<section class="hero"><div class="wrap">
+    <div><h1>Olá, ${esc(P.nome)}!</h1><p>${esc(P.curso)} · ${esc(P.uni)} · foco ${P.foco==="ambos"?"PISM e ENEM":P.foco.toUpperCase()}</p>
+    <div class="bar" style="background:rgba(255,255,255,.3);max-width:380px"><i style="width:${Math.min(100,hoje/meta*100)}%;background:#fff"></i></div>
+    <p class="small" style="margin-top:6px">Meta de hoje: ${hoje}/${meta} XP · ${doneN} de ${all.length} etapas da trilha</p></div>
+    <div class="count"><b>${dias}</b><span>dias para o ENEM</span></div></div></section>
+  <div class="wrap">
+    <div class="card soft">
+      <div class="row" style="justify-content:space-between"><div><h3 style="margin:0">${ai?"Plano de estudos feito pela IA":"Plano padrão para "+esc(P.curso)}</h3>
+      <p class="small mute" style="margin:2px 0 0">${weeks.length} semanas até ${fmtD(enem)} · ${pos>cur?"você está adiantado no calendário":pos<cur?`você está ${cur-pos} semana(s) atrás do calendário`:"você está em dia"}</p></div>
+      <button class="btn b" id="aiPlan" ${AI?"":"disabled"}>${ICON.spark} ${ai?"Refazer plano com IA":"Gerar plano com IA"}</button></div>
+      ${!AI?`<p class="small mute" style="margin:8px 0 0">A IA aparece quando o app é aberto no Claude com acesso liberado.</p>`:""}
+      ${ai&&ai.resumo?`<details style="margin-top:10px"><summary>Ver estratégia da IA</summary><p style="margin-top:8px">${esc(ai.resumo)}</p>${(ai.dicas||[]).map(d=>`<p class="small">• ${esc(d)}</p>`).join("")}<p class="small mute">Gerado em ${esc(ai.geradoEm||"")}</p></details>`:""}
+      <div id="aiOut"></div>
+    </div>`;
+  weeks.forEach(w => {
+    const col = SUB[w.nodes[0].m].c, end = addDays(w.start,6);
+    html += `<div class="unit" style="background:${col}" id="wk${w.w}"><div><h3>Semana ${w.w+1} · ${fmtD(w.start)}–${fmtD(end)}</h3><p>${esc(w.foco)}</p></div>${w.cur?`<span class="tag">Esta semana</span>`:w.ai?`<span class="tag">IA</span>`:""}</div><div class="path">`;
+    w.nodes.forEach((n,i) => {
+      const done = !!S.done[n.id], isCur = firstOpen && n.id===firstOpen.id, lock = !done && !isCur;
+      const ic = done ? ICON.crown : lock ? ICON.lock : n.k==="r" ? ICON.pen : n.k==="s" ? ICON.timer : n.k==="v" ? ICON.redo : ICON.star;
+      const lb = n.k==="l" ? `${SUB[n.m].n}: ${n.t}` : n.t;
+      html += `<div class="node ${done?"done":lock?"lock":"cur"}" style="transform:translateX(${OFF[i%8]}px)">
+        ${isCur?`<div class="bubble">COMEÇAR</div>`:""}
+        <button data-n="${n.id}" aria-label="${esc(lb)}${lock?" (bloqueada)":""}" style="--c:${SUB[n.m].c}">${ic}</button><div class="lb">${esc(lb)}</div></div>`;
+    });
+    html += `</div>`;
+  });
+  html += `<div class="card center"><h2>Dia do ENEM</h2><p class="mute">${fmtD(enem)} de ${enem.getFullYear()} (data estimada, ajuste no Perfil). Você chega lá!</p></div></div>`;
+  $("#view").innerHTML = html;
+  const map = Object.fromEntries(all.map(n=>[n.id,n]));
+  $("#view").querySelectorAll(".node button").forEach(b => b.onclick = () => {
+    const n = map[b.dataset.n];
+    if (!S.done[n.id] && n.id !== firstOpen?.id) return toast("Complete a etapa anterior para desbloquear");
+    openNode(n);
+  });
+  $("#aiPlan").onclick = genPlan;
+  if (firstOpen){ const el = document.querySelector(`[data-n="${firstOpen.id}"]`); if (el && pos>0) setTimeout(()=>el.scrollIntoView({block:"center"}), 60); }
+}
+function openNode(n){
+  if (n.k==="l") return startLesson(n);
+  if (n.k==="v") return startReview(n);
+  if (n.k==="s") return startSim(n);
+  if (n.k==="r"){ red.node = n.id; red.tema = red.tema || rnd(TEMAS); red.motiv = red.motiv||null; go("redacao"); }
+}
+
+async function genPlan(){
+  const out = $("#aiOut"), P = S.perfil, {n, ini} = weeksInfo();
+  const weeks = buildPath(), all = weeks.flatMap(w=>w.nodes), first = all.find(x=>!S.done[x.id]);
+  const from = first ? weeks.findIndex(w=>w.nodes.includes(first)) : n;
+  if (from >= n) return toast("Sua trilha já está completa!");
+  const sc = scores(), c = cutFor(P.uni, P.curso);
+  const topics = Object.entries(SYL).map(([m,l]) => `${m} (${SUB[m].n}): ${l.map(x=>x[1]+" [PISM "+x[0]+"]").join("; ")}`).join("\n");
+  const fraco = Object.entries(S.stats).filter(([,v])=>v[1]>=3).map(([m,v])=>`${SUB[m]?.n}: ${Math.round(v[0]/v[1]*100)}% de acerto em ${v[1]} questões`).join("; ") || "ainda sem dados";
+  const N = n - from;
+  out.innerHTML = `<div class="spin"></div><p class="center mute">A IA está montando seu plano de ${N} semanas…</p>`;
+  const prompt = `Você é um coordenador pedagógico especialista em ENEM e no PISM (vestibular seriado da UFJF). Monte um plano de estudos semanal personalizado.
+Estudante: quer ${P.curso} na ${P.uni}. Foco: ${P.foco==="ambos"?"PISM e ENEM":P.foco.toUpperCase()}. Ano escolar: ${P.ano==="c"?"cursinho/já formado":P.ano+"º ano do ensino médio"}. Tempo disponível: ${P.horas||2} horas por dia.
+Nota de corte de referência (aproximada): ${c.sisu} no SISU. Pesos por área: ${JSON.stringify(c.w)}.
+Desempenho atual no app: ${fraco}. Notas estimadas por área: ${JSON.stringify(sc)}.
+O plano começa na semana de ${fmtD(addDays(ini, from*7))} e vai até a semana do ENEM: são exatamente ${N} semanas.
+Regras:
+- Cada semana tem exatamente 4 lições. Cada lição tem "m" (código da matéria) e "t" (tema, escolhido da lista abaixo, com o nome exato).
+- Dê mais lições às matérias de maior peso para o curso e às matérias em que o estudante está pior.
+- Siga uma progressão lógica (básico antes do avançado). Se o foco inclui o PISM, priorize os temas do módulo PISM do ano dele no começo.
+- Nas últimas 4 semanas faça revisão dos temas que mais caem no ENEM.
+- "foco" é uma frase curta (até 60 caracteres) com o objetivo da semana.
+Matérias e temas permitidos:
+${topics}
+Responda SOMENTE com JSON válido, sem comentários, neste formato:
+{"resumo":"estratégia geral em 2 a 3 frases","dicas":["dica prática 1","dica 2","dica 3"],"semanas":[{"foco":"...","licoes":[{"m":"bio","t":"Citologia"},{"m":"qui","t":"..."},{"m":"mat","t":"..."},{"m":"por","t":"..."}]}]}
+O array "semanas" deve ter exatamente ${N} itens.`;
+  try {
+    const r = await askJSON(prompt);
+    if (!r || !Array.isArray(r.semanas) || !r.semanas.length) throw {};
+    const clean = r.semanas.map(s => ({foco:String(s.foco||"").slice(0,80), licoes:(Array.isArray(s.licoes)?s.licoes:[]).filter(l=>l&&SUB[l.m]&&l.m!=="red").slice(0,5).map(l=>({m:l.m,t:String(l.t||"").slice(0,80)}))}));
+    const old = S.plano?.semanas || defaultWeeks(n);
+    const sem = [];
+    for (let w=0; w<n; w++) sem.push(w < from ? (old[w] || defaultWeeks(n)[w]) : (clean[w-from] && clean[w-from].licoes.length ? clean[w-from] : defaultWeeks(n)[w]));
+    S.plano = {resumo:String(r.resumo||""), dicas:(r.dicas||[]).slice(0,6).map(String), semanas:sem, geradoEm:fmtD(new Date())+" de "+new Date().getFullYear()};
+    save(); rTrilha(); toast("Plano criado pela IA!");
+  } catch(e){ out.innerHTML = `<p class="no-t" style="margin-top:10px">${esc(aiErr(e))}</p>`; }
+}
+
+/* ---- Lição ---- */
+let L = null;
+function bankFor(m, t, n){
+  let pool = BANK.filter(q=>q[0]===m && q[1]===t);
+  const rest = shuffle(BANK.filter(q=>q[0]===m && q[1]!==t));
+  pool = shuffle(pool).concat(rest);
+  if (pool.length < n) pool = pool.concat(shuffle(BANK.filter(q=>q[0]!==m && SUB[q[0]].a===SUB[m].a)));
+  return pool.slice(0,n).map(q=>({m:q[0], t:q[1], e:q[2], o:q[3], c:q[4], x:q[5]}));
+}
+function fixQ(q, m, t){
+  if (!q || typeof q.e!=="string" || !Array.isArray(q.o) || q.o.length<4) return null;
+  const c = +q.c; if (!(c>=0 && c<q.o.length)) return null;
+  const idx = shuffle(q.o.map((_,i)=>i));
+  return {m, t, e:q.e, o:idx.map(i=>String(q.o[i])), c:idx.indexOf(c), x:String(q.x||"")};
+}
+async function startLesson(n){
+  ovOpen(`<div class="wrap"><div class="lhead"><button class="x" id="lx" aria-label="Sair">${ICON.x}</button></div><div class="spin"></div><p class="center mute">Preparando sua lição de ${esc(SUB[n.m].n)}: ${esc(n.t)}…</p></div>`);
+  $("#lx").onclick = ovClose;
+  let qs = null;
+  if (AI && S.perfil.ia !== false){
+    const prompt = `Crie 5 questões ORIGINAIS de múltipla escolha no estilo ENEM/PISM sobre ${SUB[n.m].n} — tema: "${n.t}". O estudante quer cursar ${S.perfil.curso}. Comece com uma questão mais fácil e termine com uma mais difícil. Cada questão: enunciado com uma situação-problema curta e contextualizada (até 90 palavras), 5 alternativas plausíveis, só uma correta, e explicação de até 2 frases. Use apenas fatos e cálculos que você tem certeza de que estão corretos; confira cada conta. Escreva em português do Brasil.
+Responda SOMENTE com JSON: {"q":[{"e":"enunciado","o":["A","B","C","D","E"],"c":0,"x":"explicação"}]} onde "c" é o índice (0 a 4) da alternativa correta.`;
+    try { const r = await askJSON(prompt); qs = (r.q||[]).map(q=>fixQ(q,n.m,n.t)).filter(Boolean); if (qs.length<3) qs=null; } catch(e){ qs = null; }
+    if (!$("#ov").classList.contains("on")) return;
+  }
+  if (!qs) qs = bankFor(n.m, n.t, 6);
+  runQuiz({title:`${SUB[n.m].n}: ${n.t}`, qs, node:n.id, review:false});
+}
+function startReview(n){
+  const qs = shuffle(S.erros).slice(0,8);
+  if (!qs.length){ S.done[n.id]=true; addXp(5); save(); toast("Sem erros para revisar. +5 XP!"); return render(); }
+  runQuiz({title:"Revisão dos erros", qs, node:n.id, review:true});
+}
+function runQuiz(cfg){
+  L = Object.assign({i:0, hearts:5, ok:0, wrong:0, sel:null, checked:false, requeued:0}, cfg);
+  L.qs = L.qs.slice(); L.total = L.qs.length; drawQ();
+}
+function drawQ(){
+  const q = L.qs[L.i];
+  const pct = Math.round(L.i / L.qs.length * 100);
+  ovOpen(`<div class="wrap"><div class="lhead"><button class="x" id="lx" aria-label="Sair">${ICON.x}</button>
+    <div class="prog bar"><i style="width:${pct}%"></i></div><div class="hearts" aria-label="Vidas">${ICON.heart}${L.hearts}</div></div>
+    <p class="small mute" style="margin:0">${esc(SUB[q.m]?.n||"")} · ${esc(q.t||"")}</p>
+    <div class="q">${esc(q.e)}</div>
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="false"><span class="k">${"ABCDE"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div></div>
+    <div class="foot" id="ft"><div class="wrap"><div id="fb"></div><button class="btn full" id="chk" disabled>Verificar</button></div></div>`);
+  $("#lx").onclick = () => { ovClose(); render(); };
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    if (L.checked) return; L.sel = +b.dataset.i;
+    document.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed", x===b)); $("#chk").disabled = false;
+  });
+  $("#chk").onclick = check;
+}
+function check(){
+  const q = L.qs[L.i];
+  if (!L.checked){
+    if (L.sel==null) return;
+    L.checked = true; const ok = L.sel === q.c;
+    stat(q.m, ok);
+    const opts = document.querySelectorAll(".opt");
+    opts[q.c].classList.add("ok"); if(!ok) opts[L.sel].classList.add("no");
+    if (ok){ L.ok++; if (L.review) S.erros = S.erros.filter(x=>x.e!==q.e); }
+    else {
+      L.wrong++; L.hearts--;
+      if (!S.erros.some(x=>x.e===q.e)) { S.erros.push({m:q.m,t:q.t,e:q.e,o:q.o,c:q.c,x:q.x}); S.erros = S.erros.slice(-40); }
+      if (L.requeued < 3 && L.hearts > 0) { L.qs.push(q); L.requeued++; }
+    }
+    save();
+    const ft = $("#ft"); ft.classList.add(ok?"ok":"no");
+    $("#fb").innerHTML = `<h3>${ok?"Mandou bem!":"Resposta correta: "+"ABCDE"[q.c]}</h3><p>${esc(q.x)}</p>`;
+    $("#chk").textContent = "Continuar"; if(!ok){ $("#chk").classList.add("r"); }
+    document.querySelector(".hearts").innerHTML = ICON.heart + L.hearts;
+    return;
+  }
+  if (L.hearts <= 0) return endQuiz(false);
+  L.i++; L.sel = null; L.checked = false;
+  if (L.i >= L.qs.length) return endQuiz(true);
+  drawQ();
+}
+function endQuiz(win){
+  if (!win){
+    ovOpen(`<div class="wrap center" style="padding-top:60px"><div class="big no-t">${ICON.heart}</div><h1>Acabaram as vidas</h1><p class="mute">Sem problema: os erros foram para a sua revisão. Tente de novo!</p><button class="btn full" id="again">Tentar de novo</button><p></p><button class="btn w full" id="out">Voltar para a trilha</button></div>`);
+    $("#again").onclick = () => runQuiz({title:L.title, qs:shuffle(L.qs.slice(0,L.total)), node:L.node, review:L.review});
+    $("#out").onclick = () => { ovClose(); render(); };
+    return;
+  }
+  const acc = Math.round(L.ok / (L.ok + L.wrong) * 100);
+  const xp = 10 + L.ok*2 + (L.wrong===0?5:0);
+  addXp(xp); if (L.node) S.done[L.node] = true; save();
+  ovOpen(`<div class="wrap center" style="padding-top:50px"><h1 style="color:var(--yd)">Lição concluída!</h1><p class="mute">${esc(L.title)}</p>
+    <div class="tiles" style="margin:24px 0"><div class="tile"><b style="color:var(--y)">+${xp}</b><span>XP</span></div><div class="tile"><b style="color:var(--g)">${acc}%</b><span>precisão</span></div><div class="tile"><b style="color:var(--o)">${streak()}</b><span>dias de ofensiva</span></div></div>
+    <button class="btn full" id="out">Continuar</button></div>`);
+  confetti();
+  $("#out").onclick = () => { ovClose(); go("trilha"); };
+}
+
+/* ---- Simulado ---- */
+let SIM = null;
+function rSimulado(){
+  const h = S.simulados.slice(-5).reverse();
+  $("#view").innerHTML = `<section class="hero" style="background:var(--b)"><div class="wrap"><div><h1>Simulado rápido</h1><p style="color:#e6f6ff">20 questões misturadas das 4 áreas, com cronômetro de 60 minutos. Ao final você vê sua nota estimada por área.</p><button class="btn y" id="simGo">Começar simulado</button></div>
+    <div class="count" style="color:var(--bd);box-shadow:0 5px 0 var(--bd)"><b>20</b><span>questões</span></div></div></section>
+    <div class="wrap"><h2 style="margin-top:20px">Seus simulados</h2>
+    ${h.length?`<div class="list">${h.map(s=>`<div class="li"><div><b>${esc(s.data)}</b><div class="small mute">${s.acertos} de ${s.total} acertos</div></div><b>${s.nota}</b></div>`).join("")}</div>`:`<p class="mute">Você ainda não fez nenhum simulado.</p>`}
+    <div class="card soft"><h3>Como a nota é estimada</h3><p class="small">A precisão em cada área é convertida para a escala do ENEM (cerca de 350 a 880 pontos). É uma aproximação: o ENEM real usa a TRI, que também considera a coerência das suas respostas.</p></div></div>`;
+  $("#simGo").onclick = () => startSim(null);
+}
+function startSim(node){
+  const pick = (a,n) => shuffle(BANK.filter(q=>SUB[q[0]].a===a)).slice(0,n);
+  const qs = shuffle([...pick("matematica",5),...pick("natureza",5),...pick("humanas",5),...pick("linguagens",5)]).map(q=>({m:q[0],t:q[1],e:q[2],o:q[3],c:q[4],x:q[5]}));
+  SIM = {qs, ans:Array(qs.length).fill(null), i:0, end:Date.now()+60*60e3, node:node&&node.id};
+  drawSim(); clearInterval(SIM.tm); SIM.tm = setInterval(tick, 1000);
+}
+function tick(){
+  if (!SIM) return; const left = Math.max(0, SIM.end-Date.now()), el = $("#simT");
+  if (el) el.textContent = pad(Math.floor(left/60e3))+":"+pad(Math.floor(left/1e3)%60);
+  if (!left) finishSim();
+}
+function drawSim(){
+  const q = SIM.qs[SIM.i];
+  ovOpen(`<div class="wrap"><div class="lhead"><button class="x" id="lx" aria-label="Sair">${ICON.x}</button><div class="prog bar"><i style="width:${SIM.i/SIM.qs.length*100}%;background:var(--b)"></i></div><div class="stat x">${ICON.timer}<span id="simT">60:00</span></div></div>
+    <p class="small mute" style="margin:0">Questão ${SIM.i+1} de ${SIM.qs.length} · ${esc(SUB[q.m].n)}</p><div class="q">${esc(q.e)}</div>
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${SIM.ans[SIM.i]===i}"><span class="k">${"ABCDE"[i]}</span><span>${esc(o)}</span></button>`).join("")}</div></div>
+    <div class="foot"><div class="wrap row"><button class="btn w" id="sp" ${SIM.i?"":"disabled"}>Anterior</button><button class="btn b" id="sn" style="flex:1">${SIM.i<SIM.qs.length-1?"Próxima":"Entregar simulado"}</button></div></div>`);
+  tick();
+  $("#lx").onclick = () => { clearInterval(SIM.tm); SIM=null; ovClose(); render(); };
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => { SIM.ans[SIM.i] = +b.dataset.i; document.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed", x===b)); });
+  $("#sp").onclick = () => { SIM.i--; drawSim(); };
+  $("#sn").onclick = () => { if (SIM.i < SIM.qs.length-1){ SIM.i++; drawSim(); } else finishSim(); };
+}
+function finishSim(){
+  clearInterval(SIM.tm);
+  const area = {}; let ok = 0;
+  SIM.qs.forEach((q,i)=>{ const r = SIM.ans[i]===q.c; if(r) ok++; stat(q.m, r); const a=SUB[q.m].a; area[a]=area[a]||[0,0]; area[a][0]+=r?1:0; area[a][1]++;
+    if(!r && !S.erros.some(x=>x.e===q.e)) S.erros.push(q); });
+  S.erros = S.erros.slice(-40);
+  const per = Object.fromEntries(Object.entries(area).map(([a,v])=>[a, Math.round(350+530*v[0]/v[1])]));
+  const nota = Math.round(Object.values(per).reduce((a,b)=>a+b,0)/Object.keys(per).length);
+  S.simulados.push({data:fmtD(new Date())+" "+new Date().getFullYear(), acertos:ok, total:SIM.qs.length, nota});
+  const xp = ok*3; addXp(xp); if (SIM.node) S.done[SIM.node] = true; save();
+  const qs = SIM.qs, ans = SIM.ans; SIM = null;
+  ovOpen(`<div class="wrap" style="padding:30px 16px"><h1 class="center">Simulado entregue!</h1>
+    <div class="tiles" style="margin:18px 0"><div class="tile"><b>${ok}/${qs.length}</b><span>acertos</span></div><div class="tile"><b style="color:var(--b)">${nota}</b><span>nota estimada</span></div><div class="tile"><b style="color:var(--y)">+${xp}</b><span>XP</span></div></div>
+    <h3>Por área</h3>${Object.entries(per).map(([a,v])=>`<div class="comp"><div class="h"><span>${AREAS[a]}</span><span>${v}</span></div><div class="bar"><i style="width:${(v-300)/6}%;background:var(--b)"></i></div></div>`).join("")}
+    <h3 style="margin-top:20px">Correção</h3><div class="list">${qs.map((q,i)=>`<details class="li" style="display:block"><summary>${i+1}. ${ans[i]===q.c?'<span class="ok-t">acertou</span>':'<span class="no-t">errou</span>'} · ${esc(SUB[q.m].n)}</summary><p style="margin-top:8px">${esc(q.e)}</p><p class="small"><b>Correta: ${"ABCDE"[q.c]}) ${esc(q.o[q.c])}</b>${ans[i]!=null&&ans[i]!==q.c?` · sua resposta: ${"ABCDE"[ans[i]]}`:""}</p><p class="small mute">${esc(q.x)}</p></details>`).join("")}</div>
+    <p></p><button class="btn full" id="out">Concluir</button></div>`);
+  confetti(); $("#out").onclick = () => { ovClose(); render(); };
+}
+
+/* ---- Redação ---- */
+let red = {tema:null, motiv:null, node:null, res:null, busy:false};
+const DRAFT = "rumo-aprovacao-rascunho";
+function rRedacao(){
+  red.tema = red.tema || rnd(TEMAS);
+  let draft = ""; try { draft = localStorage.getItem(DRAFT)||""; } catch(e){}
+  const hist = S.redacoes.slice(-6).reverse();
+  $("#view").innerHTML = `<section class="hero" style="background:#2b70c9"><div class="wrap"><div><p style="color:#dce9ff;margin:0">Proposta de redação · modelo ENEM</p><h1 style="font-size:clamp(24px,5vw,34px)">${esc(red.tema)}</h1>
+    <div class="row"><button class="btn y" id="nt">Sortear outro tema</button><button class="btn w" id="nti" ${AI?"":"disabled"}>${ICON.spark} Tema inédito com IA</button></div></div></div></section>
+  <div class="wrap">
+    ${red.motiv?red.motiv.map((t,i)=>`<div class="motiv"><b>Texto ${i+1}</b><br>${esc(t)}</div>`).join("")+`<p class="small mute">Textos motivadores gerados por IA para treino.</p>`:""}
+    <div class="card soft small">A partir da leitura dos textos motivadores e com base nos conhecimentos construídos ao longo de sua formação, redija um texto dissertativo-argumentativo em modalidade escrita formal da língua portuguesa sobre o tema <b>“${esc(red.tema)}”</b>, apresentando proposta de intervenção que respeite os direitos humanos. Selecione, organize e relacione, de forma coerente e coesa, argumentos e fatos para defesa de seu ponto de vista.</div>
+    <label class="f" for="txt">Sua redação</label>
+    <textarea id="txt" placeholder="Escreva aqui seu texto (de 7 a 30 linhas). Dica: introdução com tese, dois parágrafos de desenvolvimento e conclusão com proposta de intervenção completa.">${esc(draft)}</textarea>
+    <p class="small mute" id="cnt"></p>
+    <button class="btn full" id="corr" ${AI?"":"disabled"}>${ICON.spark} Corrigir com IA (nota de 0 a 1000)</button>
+    ${AI?"":`<p class="small mute">A correção por IA aparece quando o app é aberto no Claude com acesso liberado. Enquanto isso, use o checklist abaixo para se autoavaliar.</p><button class="btn w full" id="self">Marcar redação como escrita (+20 XP)</button>`}
+    <div id="res"></div>
+    <div class="card"><h2>As 5 competências do ENEM</h2>
+      ${[["1","Norma-padrão","Ortografia, acentuação, concordância, regência e pontuação. Evite marcas de oralidade."],["2","Tema e tipo textual","Aborde o tema completo (sem tangenciar), no formato dissertativo-argumentativo, com repertório sociocultural legítimo e produtivo."],["3","Argumentação","Selecione e organize argumentos que defendam sua tese com um projeto de texto claro."],["4","Coesão","Use conectivos variados entre e dentro dos parágrafos, sem repetir palavras."],["5","Proposta de intervenção","Agente, ação, meio/modo, finalidade e detalhamento, respeitando os direitos humanos."]].map(c=>`<label class="row" style="align-items:flex-start;flex-wrap:nowrap;margin:10px 0;font-weight:700"><input type="checkbox" style="width:22px;height:22px;margin-top:2px;flex:none"><span><b>Competência ${c[0]} · ${c[1]}.</b> <span class="mute">${c[2]}</span></span></label>`).join("")}
+    </div>
+    <h2>Histórico</h2>${hist.length?`<div class="list">${hist.map(r=>`<div class="li"><div><b>${esc(r.tema)}</b><div class="small mute">${esc(r.data)}</div></div><b style="color:var(--b)">${r.nota}</b></div>`).join("")}</div>`:`<p class="mute">Suas redações corrigidas aparecem aqui.</p>`}
+  </div>`;
+  const ta = $("#txt"), cnt = () => { const w = ta.value.trim().split(/\s+/).filter(Boolean).length, l = Math.ceil(ta.value.trim().length/72); $("#cnt").textContent = `${w} palavras · cerca de ${l} linhas de folha do ENEM (mínimo 7, máximo 30)`; };
+  ta.oninput = () => { cnt(); try{ localStorage.setItem(DRAFT, ta.value); }catch(e){} }; cnt();
+  $("#nt").onclick = () => { let t; do { t = rnd(TEMAS); } while (t===red.tema); red.tema=t; red.motiv=null; red.res=null; rRedacao(); };
+  $("#nti").onclick = newThemeAI;
+  $("#corr").onclick = grade;
+  if ($("#self")) $("#self").onclick = () => { if (ta.value.trim().length < 300) return toast("Escreva pelo menos 7 linhas"); addXp(20); if (red.node){ S.done[red.node]=true; red.node=null; } save(); toast("+20 XP! Redação registrada."); header(); };
+  if (red.res) showRes(red.res);
+}
+async function newThemeAI(){
+  const b = $("#nti"); b.disabled = true; b.textContent = "Gerando tema…";
+  try {
+    const r = await askJSON(`Crie uma proposta de redação INÉDITA no estilo do ENEM sobre um problema da sociedade brasileira (evite estes temas: ${TEMAS.slice(0,10).join("; ")}). Escreva 3 textos motivadores curtos (40 a 70 palavras cada) em português: um conceitual, um com contexto histórico ou social e um sobre a situação atual. Não invente números ou estatísticas precisas; use apenas fatos amplamente conhecidos. Responda SOMENTE com JSON: {"tema":"...","textos":["...","...","..."]}`);
+    if (!r || !r.tema) throw {};
+    red.tema = String(r.tema).slice(0,180); red.motiv = (r.textos||[]).slice(0,4).map(String); red.res = null; rRedacao();
+  } catch(e){ toast(aiErr(e)); b.disabled = false; b.textContent = "Tema inédito com IA"; }
+}
+async function grade(){
+  const txt = $("#txt").value.trim();
+  if (txt.length < 200) return toast("Escreva mais um pouco antes de corrigir (mínimo de 7 linhas)");
+  const b = $("#corr"); b.disabled = true; $("#res").innerHTML = `<div class="spin"></div><p class="center mute">Corrigindo como um corretor do ENEM…</p>`;
+  const prompt = `Você é um corretor experiente e rigoroso da redação do ENEM. Corrija o texto abaixo segundo a matriz oficial das 5 competências do ENEM. Cada competência recebe uma nota entre 0, 40, 80, 120, 160 ou 200 (total de 0 a 1000).
+C1: domínio da modalidade escrita formal (norma-padrão). C2: compreensão da proposta, tema completo, tipo dissertativo-argumentativo e repertório sociocultural legítimo, pertinente e produtivo. C3: seleção, relação, organização e interpretação de argumentos (projeto de texto). C4: mecanismos linguísticos de coesão. C5: proposta de intervenção detalhada, relacionada ao tema e que respeita os direitos humanos (agente, ação, meio/modo, finalidade, detalhamento).
+Atribua nota 0 em todas (zerada) se: fuga total ao tema, não for dissertativo-argumentativo, texto com até 7 linhas, cópia dos textos motivadores, ou partes desconectadas/desrespeito aos direitos humanos graves. Seja justo e realista: textos medianos ficam entre 500 e 700; 900+ só para textos excelentes.
+Tema: "${red.tema}"
+Redação do estudante:
+"""
+${txt.slice(0,6000)}
+"""
+Responda SOMENTE com JSON em português:
+{"zerada":false,"motivoZero":"","c":[{"nota":120,"comentario":"comentário específico citando trechos do texto"},{"nota":0,"comentario":""},{"nota":0,"comentario":""},{"nota":0,"comentario":""},{"nota":0,"comentario":""}],"intervencao":{"agente":true,"acao":true,"meio":false,"finalidade":true,"detalhamento":false},"fortes":["..."],"melhorar":["sugestão prática 1","sugestão 2","sugestão 3"],"reescrita":"um trecho do texto reescrito de forma melhor, como exemplo"}`;
+  try {
+    const r = await askJSON(prompt);
+    if (!r || !Array.isArray(r.c) || r.c.length < 5) throw {};
+    const sn = v => Math.max(0, Math.min(200, Math.round((+v||0)/40)*40));
+    const c = r.c.slice(0,5).map(x=>({nota: r.zerada ? 0 : sn(x.nota), comentario:String(x.comentario||"")}));
+    const nota = c.reduce((s,x)=>s+x.nota,0);
+    red.res = {nota, c, zerada:!!r.zerada, motivo:String(r.motivoZero||""), int:r.intervencao||{}, fortes:(r.fortes||[]).map(String), melhorar:(r.melhorar||[]).map(String), reescrita:String(r.reescrita||"")};
+    S.redacoes.push({data:fmtD(new Date())+" "+new Date().getFullYear(), tema:red.tema, nota, comps:c.map(x=>x.nota)});
+    S.redacoes = S.redacoes.slice(-30);
+    addXp(30 + Math.round(nota/50));
+    if (red.node){ S.done[red.node]=true; red.node=null; }
+    save(); header(); showRes(red.res); if (nota>=800) confetti();
+  } catch(e){ $("#res").innerHTML = `<p class="no-t">${esc(aiErr(e))}</p>`; }
+  b.disabled = false;
+}
+function showRes(r){
+  const NM = ["Norma-padrão","Tema e repertório","Argumentação","Coesão","Proposta de intervenção"];
+  const iv = [["agente","Agente"],["acao","Ação"],["meio","Meio/modo"],["finalidade","Finalidade"],["detalhamento","Detalhamento"]];
+  const col = r.nota>=800?"var(--g)":r.nota>=600?"var(--b)":r.nota>=400?"var(--o)":"var(--r)";
+  $("#res").innerHTML = `<div class="card"><p class="center mute" style="margin:0">Nota estimada pela IA</p><div class="big center" style="color:${col}">${r.nota}</div><p class="center small mute">de 1000</p>
+    ${r.zerada?`<div class="warn">Redação zerada: ${esc(r.motivo)}</div>`:""}
+    ${r.c.map((x,i)=>`<div class="comp"><div class="h"><span>C${i+1} · ${NM[i]}</span><span>${x.nota}/200</span></div><div class="bar"><i style="width:${x.nota/2}%;background:${x.nota>=160?"var(--g)":x.nota>=120?"var(--b)":x.nota>=80?"var(--o)":"var(--r)"}"></i></div><p class="small" style="margin-top:6px">${esc(x.comentario)}</p></div>`).join("")}
+    <h3>Proposta de intervenção</h3><div class="chips">${iv.map(([k,n])=>`<span class="chip" style="border-color:${r.int[k]?"var(--g)":"var(--r)"};color:${r.int[k]?"var(--gd)":"var(--rd)"}">${r.int[k]?"Tem":"Falta"}: ${n}</span>`).join("")}</div>
+    ${r.fortes.length?`<h3 style="margin-top:16px">Pontos fortes</h3>${r.fortes.map(x=>`<p class="small">• ${esc(x)}</p>`).join("")}`:""}
+    ${r.melhorar.length?`<h3 style="margin-top:16px">Como subir a nota</h3>${r.melhorar.map(x=>`<p class="small">• ${esc(x)}</p>`).join("")}`:""}
+    ${r.reescrita?`<h3 style="margin-top:16px">Exemplo de reescrita</h3><div class="motiv">${esc(r.reescrita)}</div>`:""}
+    <p class="small mute">A correção por IA é uma estimativa para treino e pode diferir da banca oficial.</p></div>`;
+}
+
+/* ---- Indicador ---- */
+let MU = null, MC = null;
+function gaugeSvg(v, cut){
+  const lo=300, hi=900, ang = x => Math.PI*(1-(Math.max(lo,Math.min(hi,x))-lo)/(hi-lo));
+  const pt = (a,r) => [150+r*Math.cos(a), 150-r*Math.sin(a)];
+  const arc = (a0,a1,r) => { const [x0,y0]=pt(a0,r),[x1,y1]=pt(a1,r); return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`; };
+  const [cx,cy] = pt(ang(cut),118), [tx,ty] = pt(ang(cut),140);
+  return `<svg class="gauge" viewBox="0 0 300 175" role="img" aria-label="Sua nota ${v??"sem dados"} contra corte ${cut}">
+    <path d="${arc(Math.PI,0,110)}" stroke="var(--line)" stroke-width="22" fill="none" stroke-linecap="round"/>
+    ${v!=null?`<path d="${arc(Math.PI,ang(v),110)}" stroke="${v>=cut?"var(--g)":"var(--o)"}" stroke-width="22" fill="none" stroke-linecap="round"/>`:""}
+    <line x1="${pt(ang(cut),96)[0]}" y1="${pt(ang(cut),96)[1]}" x2="${cx}" y2="${cy}" stroke="var(--r)" stroke-width="4"/>
+    <text x="${tx}" y="${ty}" text-anchor="middle" font-size="12" font-weight="900" fill="var(--rd)">corte ${cut}</text>
+    <text x="150" y="140" text-anchor="middle" font-size="40" font-weight="900" fill="currentColor">${v??"—"}</text>
+    <text x="150" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="var(--mute)">sua nota estimada</text></svg>`;
+}
+function rMeta(){
+  MU = MU || S.perfil.uni; MC = MC || S.perfil.curso;
+  const c = cutFor(MU, MC), sc = scores(), me = weighted(sc, c.w), W = Object.values(c.w).reduce((a,b)=>a+b,0);
+  const gap = me.v!=null ? c.sisu - me.v : null;
+  const prio = Object.keys(c.w).map(a=>({a, w:c.w[a], s:sc[a], g:c.w[a]/W*(900-(sc[a]??500))})).sort((x,y)=>y.g-x.g);
+  let rank = [];
+  if (me.v!=null) for (const u in UNIS) for (const k in COURSES){ const x = cutFor(u,k), m = weighted(sc,x.w).v; if (m!=null) rank.push({u,k,cut:x.sisu,d:m-x.sisu}); }
+  const ok = rank.filter(r=>r.d>=0).sort((a,b)=>b.cut-a.cut).slice(0,8), near = rank.filter(r=>r.d<0&&r.d>=-25).sort((a,b)=>b.d-a.d).slice(0,6);
+  const acc = (()=>{ let a=0,t=0; for(const m in S.stats){a+=S.stats[m][0];t+=S.stats[m][1];} return t>=10?a/t:null; })();
+  $("#view").innerHTML = `<div class="wrap" style="padding-top:18px">
+    <h1>Quanto preciso para passar?</h1>
+    <div class="row"><select id="mu" aria-label="Universidade" style="flex:1 1 140px">${Object.keys(UNIS).map(u=>`<option ${u===MU?"selected":""}>${u}</option>`).join("")}</select>
+    <select id="mc" aria-label="Curso" style="flex:2 1 200px">${Object.keys(COURSES).map(k=>`<option ${k===MC?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
+    <div class="card">${gaugeSvg(me.v, c.sisu)}
+      <h2 class="center" style="margin-top:8px">${me.v==null?"Faça lições para estimar sua nota":gap<=0?`Você já passaria em ${esc(MC)} na ${esc(MU)}!`:`Faltam ${gap} pontos para ${esc(MC)} na ${esc(MU)}`}</h2>
+      ${me.miss&&me.v!=null?`<p class="center small mute">Estimativa parcial: faltam dados de ${me.miss} área(s). Faça lições de todas as áreas e uma redação.</p>`:""}
+      ${c.own?`<div class="warn" style="margin-top:10px">${esc(MU)} usa ${esc(c.own)}. ${OWN}</div>`:""}
+      <div class="row" style="margin-top:14px"><label class="f" for="mcut" style="margin:0">Nota de corte (SISU, ampla concorrência)</label>
+      <input id="mcut" type="number" min="300" max="1000" value="${c.sisu}" style="width:120px"><button class="btn w" id="mreset" ${c.manual?"":"disabled"}>Usar estimativa (${c.auto})</button></div>
+    </div>
+    ${c.pism?`<div class="card soft"><h2>PISM · UFJF</h2><p>Pontuação estimada para ${esc(MC)}: <b>${c.pism} pontos</b> somando os 3 módulos (escala simplificada de 0 a 300).</p>
+      ${acc!=null?`<p>Sua projeção pelo desempenho no app: <b>${Math.round(acc*300)} pontos</b> · ${Math.round(acc*300)>=c.pism?'<span class="ok-t">acima da referência</span>':`<span class="no-t">faltam ${c.pism-Math.round(acc*300)} pontos</span>`}</p>`:`<p class="mute">Responda pelo menos 10 questões para ver sua projeção.</p>`}
+      <p class="small mute">O PISM usa notas padronizadas e cotas; use como referência de treino.</p></div>`:""}
+    <h2>Pesos e sua nota por área</h2>
+    ${Object.keys(AREAS).map(a=>`<div class="comp"><div class="h"><span>${AREAS[a]} <span class="mute small">peso ${c.w[a]}</span></span><span>${sc[a]??"sem dados"}</span></div><div class="bar"><i style="width:${sc[a]?(sc[a]-300)/6:0}%;background:${sc[a]!=null&&sc[a]>=c.sisu?"var(--g)":"var(--b)"}"></i></div></div>`).join("")}
+    <div class="card soft"><h3>Onde você ganha mais pontos</h3>${prio.slice(0,3).map((p,i)=>`<p>${i+1}. <b>${AREAS[p.a]}</b>: cada +10 pontos aqui somam ${(10*p.w/W).toFixed(1)} na sua média${p.s==null?" (ainda sem dados)":""}.</p>`).join("")}</div>
+    <h2>Onde você já passaria</h2>
+    ${me.v==null?`<p class="mute">Complete lições das 4 áreas para ver o ranking.</p>`:ok.length?`<div class="list">${ok.map(r=>`<div class="li"><div><b>${esc(r.k)}</b><div class="small mute">${esc(r.u)}</div></div><span class="ok-t"><b>${r.cut}</b></span></div>`).join("")}</div>`:`<p class="mute">Ainda nenhum curso da lista. Continue firme!</p>`}
+    ${near.length?`<h3 style="margin-top:18px">Quase lá (até 25 pontos)</h3><div class="list">${near.map(r=>`<div class="li"><div><b>${esc(r.k)}</b><div class="small mute">${esc(r.u)}</div></div><span class="no-t">${r.d}</span></div>`).join("")}</div>`:""}
+    <div class="warn" style="margin:22px 0">Valores aproximados de edições anteriores, para ampla concorrência. Confira sempre os sites oficiais do SISU e da UFJF (PISM), e ajuste a nota de corte acima quando sair a edição vigente.</div></div>`;
+  $("#mu").onchange = e => { MU = e.target.value; rMeta(); };
+  $("#mc").onchange = e => { MC = e.target.value; rMeta(); };
+  $("#mcut").onchange = e => { const v = +e.target.value; if (v>=300 && v<=1000){ S.cortes[MU+"|"+MC] = v; save(); rMeta(); } };
+  $("#mreset").onclick = () => { delete S.cortes[MU+"|"+MC]; save(); rMeta(); };
+}
+
+/* ---- Perfil ---- */
+function rPerfil(){
+  const P = S.perfil, st = streak();
+  const best = Math.max(0, ...S.redacoes.map(r=>r.nota));
+  const MED = [["Primeira lição",Object.keys(S.done).length>=1],["7 dias de ofensiva",st>=7],["30 dias de ofensiva",st>=30],["1.000 XP",S.xp>=1000],["5.000 XP",S.xp>=5000],["Primeira redação",S.redacoes.length>=1],["Redação 800+",best>=800],["Redação 1000",best>=1000],["Primeiro simulado",S.simulados.length>=1],["50 etapas",Object.keys(S.done).length>=50]];
+  const opt = (arr, v) => arr.map(x=>`<option value="${esc(x[0])}" ${x[0]===v?"selected":""}>${esc(x[1])}</option>`).join("");
+  $("#view").innerHTML = `<div class="wrap" style="padding-top:18px">
+    <div class="row" style="justify-content:space-between"><div><h1>${esc(P.nome)}</h1><p class="mute">Liga ${league()} · ${esc(P.curso)} na ${esc(P.uni)}</p></div><claude-share></claude-share></div>
+    <div class="tiles"><div class="tile"><b style="color:var(--o)">${st}</b><span>dias de ofensiva</span></div><div class="tile"><b style="color:var(--b)">${S.xp}</b><span>XP total</span></div><div class="tile"><b style="color:var(--y)">${Object.keys(S.done).length}</b><span>etapas concluídas</span></div><div class="tile"><b style="color:var(--g)">${best||"—"}</b><span>melhor redação</span></div></div>
+    <h2 style="margin-top:22px">Medalhas</h2><div class="medals">${MED.map(m=>`<div class="medal ${m[1]?"":"off"}">${ICON.medal}<div>${m[0]}</div></div>`).join("")}</div>
+    <h2 style="margin-top:22px">Acerto por matéria</h2>
+    ${Object.keys(SUB).filter(m=>m!=="red").map(m=>{ const s=S.stats[m]||[0,0], p=s[1]?Math.round(s[0]/s[1]*100):0; return `<div class="comp"><div class="h"><span>${SUB[m].n}</span><span>${s[1]?p+"% · "+s[0]+"/"+s[1]:"—"}</span></div><div class="bar"><i style="width:${p}%;background:${SUB[m].c}"></i></div></div>`; }).join("")}
+    <div class="card"><h2>Configurações</h2>
+      <label class="f" for="pn">Nome</label><input id="pn" type="text" maxlength="30" value="${esc(P.nome)}">
+      <label class="f" for="pc">Curso desejado</label><select id="pc">${opt(Object.keys(COURSES).map(c=>[c,c]),P.curso)}</select>
+      <label class="f" for="pu">Faculdade-alvo</label><select id="pu">${opt(Object.keys(UNIS).map(u=>[u,u]),P.uni)}</select>
+      <label class="f" for="pf">Foco</label><select id="pf">${opt([["enem","ENEM"],["pism","PISM (UFJF)"],["ambos","PISM e ENEM"]],P.foco)}</select>
+      <label class="f" for="pa">Ano escolar</label><select id="pa">${opt([["1","1º ano"],["2","2º ano"],["3","3º ano"],["c","Cursinho"]],P.ano)}</select>
+      <label class="f" for="pe">Data do ENEM</label><input id="pe" type="date" value="${esc(P.enem)}">
+      <label class="f" for="pm">Meta diária de XP</label><select id="pm">${opt([["30","30 XP · leve"],["50","50 XP · regular"],["100","100 XP · puxado"],["150","150 XP · intenso"]],String(P.meta))}</select>
+      <label class="f" for="ph">Horas de estudo por dia (usado pela IA no plano)</label><input id="ph" type="number" min="1" max="12" value="${P.horas||2}">
+      <label class="row" style="margin-top:14px;font-weight:800;flex-wrap:nowrap"><input id="pi" type="checkbox" ${P.ia!==false?"checked":""} style="width:22px;height:22px;flex:none"> Gerar questões novas com IA nas lições</label>
+      <p></p><button class="btn full" id="psave">Salvar</button>
+      <p class="small mute" style="margin-top:10px">Mudar curso ou foco reorganiza a trilha. Se você tiver um plano feito pela IA, ele é descartado para ser refeito com o novo curso.</p>
+    </div>
+    <div class="card"><h3>Zerar progresso</h3><p class="small mute">Apaga XP, trilha, estatísticas e redações.</p><button class="btn r" id="preset">Zerar tudo</button><div id="pconf"></div></div>
+    <p class="small mute" style="margin-bottom:30px">Seu progresso fica salvo na sua conta quando o app está aberto no Claude, e também neste navegador.</p></div>`;
+  $("#psave").onclick = () => {
+    const nv = {nome:$("#pn").value.trim()||P.nome, curso:$("#pc").value, uni:$("#pu").value, foco:$("#pf").value, ano:$("#pa").value, enem:$("#pe").value||P.enem, meta:+$("#pm").value, horas:Math.max(1,Math.min(12,+$("#ph").value||2)), ia:$("#pi").checked};
+    if (nv.curso!==P.curso || nv.foco!==P.foco || nv.ano!==P.ano || nv.enem!==P.enem) S.plano = null;
+    S.perfil = nv; MU = MC = null; save(); toast("Configurações salvas"); render();
+  };
+  $("#preset").onclick = () => { $("#pconf").innerHTML = `<p style="margin-top:10px"><b>Tem certeza?</b> Isso não pode ser desfeito.</p><div class="row"><button class="btn r" id="py">Sim, zerar</button><button class="btn w" id="pn2">Cancelar</button></div>`;
+    $("#py").onclick = () => { const p = S.perfil; S = blank(); S.perfil = p; S.inicio = ymd(monday(new Date())); save(); toast("Progresso zerado"); go("trilha"); };
+    $("#pn2").onclick = () => $("#pconf").innerHTML = ""; };
+}
+
+/* ================= OVERLAY / CONFETE ================= */
+function ovOpen(h){ const o=$("#ov"); o.innerHTML=h; o.classList.add("on"); o.scrollTop=0; document.body.style.overflow="hidden"; }
+function ovClose(){ const o=$("#ov"); o.classList.remove("on"); o.innerHTML=""; document.body.style.overflow=""; L=null; }
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv=$("#cf"), cx=cv.getContext("2d"); cv.width=innerWidth; cv.height=innerHeight;
+  const cols=["#58cc02","#1cb0f6","#ffc800","#ff4b4b","#ce82ff","#ff9600"];
+  const ps=Array.from({length:120},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:5+Math.random()*6,r:Math.random()*6,c:rnd(cols)}));
+  let f=0; (function step(){ cx.clearRect(0,0,cv.width,cv.height); ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();}); if(++f<170) requestAnimationFrame(step); else cx.clearRect(0,0,cv.width,cv.height); })();
+}
+
+/* ================= INÍCIO ================= */
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (S.perfil) go(b.dataset.t); });
+go("trilha");
+
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [sm, user, d] = await Promise.all([claude.use("sample").catch(()=>null), claude.use("user").catch(()=>null), claude.use("db").catch(()=>null)]);
+    if (sm){ AI = sm; if (!$("#ov").classList.contains("on")) render(); }
+    if (user && d){
+      const id = await user.id(); if (!id) return;
+      db = d; dbRef = db.doc("data/users/"+id+"/estado");
+      const timer = setTimeout(()=>{}, 10000);
+      const snap = await dbRef.get(); clearTimeout(timer);
+      if (snap.exists){
+        const r = snap.data();
+        if (r && (r.updatedAt||0) > (S.updatedAt||0)){ S = Object.assign(blank(), JSON.parse(JSON.stringify(r))); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if (!$("#ov").classList.contains("on")) render(); }
+        dbOk = true; if ((S.updatedAt||0) > (r.updatedAt||0)) save();
+      } else if (!(snap.metadata && snap.metadata.fromCache)) { dbOk = true; if (S.perfil) save(); }
+    }
+  } catch(e) {}
+})();
+}
+</script>
+</body>
+</html>
